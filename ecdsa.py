@@ -1,8 +1,9 @@
 import secrets
 
-from secp256k1 import N, G, scalar_mult
+from secp256k1 import N, G, scalar_mult, point_add 
 from math_basics import mod_inv, mod_mul, mod_add
 from math_utils import sha256
+from secp256k1 import is_on_curve
 
 # signature ECDSA
 def generate_private_key():
@@ -59,11 +60,48 @@ def sign_message(message, private_key):
          #si r=0 ou s=0 la signature est invalide, donc on recommence le processus de génération du nonce et de calcul des paramètres r et s jusqu'à obtenir une signature valide.
         return (r, s)
 
+#Verfication de la signature ECDSA
+def verify_signature(message, signature, public_key):
+    if not isinstance(signature, tuple) or len(signature) != 2:
+     return False # si la signature n'est pas un tuple de longueur 2, la signature est invalide et la fonction retourne False.git status
 
+    r, s = signature
+    r, s = signature
+    
+    if not (1 <= r < N and 1 <= s < N):
+     return False # si r ou s ne sont pas dans l'intervalle [1, N-1], la signature est invalide et la fonction retourne False.
+    
+    if public_key is None or not is_on_curve(public_key):
+      return False # si la clé publique est None ou n'est pas sur la courbe elliptique secp256k1, la signature est invalide et la fonction retourne False.
+    
+    w = mod_inv(s, N)
+    z = hash_message(message)
+    u1 = mod_mul(z, w, N)
+    u2 = mod_mul(r, w, N)
+    P1 = scalar_mult(u1, G)
+    P2 = scalar_mult(u2, public_key)
+    X = point_add(P1, P2)
+    if X is None:
+     return False
+    return X[0] % N == r
+    
+    
+    
 private_key, public_key = generate_keypair()
 message= b"Hello" #b"Hello" est une chaîne de caractères en bytes, qui est le format attendu pour le hachage et la signature.
 signature = sign_message(message, private_key)
+verify=verify_signature(message, signature, public_key)
+wrong_message = b"Hello World"
+result2 = verify_signature(wrong_message, signature, public_key) #on a changer le message et laisser la meme signature que de l'ancien message pour verifier que la signature est invalide pour un message différent.
 print("Private key:", private_key)
 print("Public key:", public_key)
 print("Message:", message)
 print("Signature:", signature)
+print("Verification:", verify)
+print("Verification with wrong message:", result2)
+
+wrong_signature = (signature[0], signature[1] + 1) #modifier la signature en changeant la valeur de s en ajoutant 1 a la valeur de s
+result3 = verify_signature(message, wrong_signature, public_key)
+print("Verification avec une signature modifiée:", result3)
+
+print("test r=0", verify_signature(message, (0,signature[1]), public_key))
