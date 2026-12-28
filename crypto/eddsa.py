@@ -29,7 +29,6 @@ class ExpandedKey(NamedTuple):
     prefix: bytes
     public: bytes
 
-    # Keep the secret scalar and prefix out of logs and tracebacks.
     def __repr__(self) -> str:
         return f"ExpandedKey(public={self.public.hex()})"
 
