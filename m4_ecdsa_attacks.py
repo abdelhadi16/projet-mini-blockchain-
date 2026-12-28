@@ -15,7 +15,8 @@ Both attacks handle low-s normalization.  If a raw signature had s > n/2,
 the signer stores n - s, which is equivalent to replacing its nonce k by
 -k.  The attack therefore tries the observed and negated form of s for
 each signature and keeps the candidate that verifies both signatures under
-the derived public key.
+the derived public key.  The numeric demo output is written to
+results/m4_ecdsa_attacks_results.json.
 
 Usage:
     python m4_ecdsa_attacks.py            # run demos, save results JSON
@@ -44,6 +45,9 @@ from m4_ecdsa import (
 
 N = N_SECP256K1
 _FN = F_N_SECP256K1
+
+# Generated demo outputs live in results/, not beside the source.
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 
 class AttackError(ValueError):
@@ -364,10 +368,12 @@ def run_demos(save_path: str | Path | None = None) -> dict[str, Any]:
     print(f"   demo ok                        = {malleability_ok}")
 
     if save_path is not None:
-        Path(save_path).write_text(
+        destination = Path(save_path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
             json.dumps(results, indent=2) + "\n", encoding="utf-8"
         )
-        print(f"saved: {save_path}")
+        print(f"saved: {destination}")
 
     return results
 
@@ -377,13 +383,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--no-save",
         action="store_true",
-        help="do not write m4_ecdsa_attacks_results.json",
+        help="do not write results/m4_ecdsa_attacks_results.json",
     )
     args = parser.parse_args(argv)
     output = (
         None
         if args.no_save
-        else Path(__file__).with_name("m4_ecdsa_attacks_results.json")
+        else RESULTS_DIR / "m4_ecdsa_attacks_results.json"
     )
     run_demos(output)
 

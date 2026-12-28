@@ -8,7 +8,7 @@ Var(X) = (1-p)/p^2 = 2^(2d) - 2^d.
 
 This script mines many blocks at small difficulties 1..8 and compares the
 measured mean number of hashes with the theoretical 2^d.  Raw results are
-written to b3_mining_results.json next to this file.
+written to results/b3_mining_results.json.
 
 Usage:
     python b3_mining_experiment.py [--trials 300] [--seed 2026]
@@ -25,6 +25,9 @@ from pathlib import Path
 
 from b2_block import BlockHeader, header_hash
 from b3_pow import pow_target
+
+# Generated experiment outputs live in results/, not beside the source.
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 DIFFICULTIES = (1, 2, 3, 4, 5, 6, 7, 8)
 TRIALS_PER_DIFFICULTY = 300
@@ -110,10 +113,12 @@ def run_experiment(
         "results": rows,
     }
     if save_path is not None:
-        Path(save_path).write_text(
+        destination = Path(save_path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
             json.dumps(results, indent=2) + "\n", encoding="utf-8"
         )
-        print(f"saved: {save_path}")
+        print(f"saved: {destination}")
     return results
 
 
@@ -122,7 +127,7 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--trials", type=int, default=TRIALS_PER_DIFFICULTY)
     parser.add_argument("--seed", type=int, default=2026)
     args = parser.parse_args(argv)
-    output = Path(__file__).with_name("b3_mining_results.json")
+    output = RESULTS_DIR / "b3_mining_results.json"
     run_experiment(args.trials, args.seed, output)
 
 

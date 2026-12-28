@@ -1,7 +1,7 @@
 """
 test_b2_block.py -- tests for Member 1's Layer B task: blocks (b2_block.py).
 
-Run with:  python -m unittest test_b2_block -v
+Run with:  python -m unittest tests.test_b2_block -v
 """
 
 from __future__ import annotations

@@ -1,7 +1,7 @@
 """
 test_m3.py -- tests for Member 2's Layer M task (m3_curves.py, m3_ecdlp.py).
 
-Run with:  python -m unittest test_m3 -v
+Run with:  python -m unittest tests.test_m3 -v
 """
 
 from __future__ import annotations

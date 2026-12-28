@@ -9,7 +9,7 @@ Two generic algorithms on a toy elliptic curve group of known prime order N:
 The toy curve has p ~ 2^40 so sqrt(N) ~ 2^20, which is small enough to run
 the experiment in a few seconds.  Running the script prints the measured
 number of steps next to sqrt(N) and, unless --no-save is given, writes the
-raw numbers to m3_ecdlp_results.json next to this file.
+raw numbers to results/m3_ecdlp_results.json.
 
 Usage:
     python m3_ecdlp.py           # full 40-bit toy curve
@@ -28,12 +28,15 @@ from typing import NamedTuple
 
 from m3_curves import WeierstrassCurve, WeierstrassPoint
 
+# Generated experiment outputs live in results/, not beside the source.
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
+
 # ---------------------------------------------------------------------------
 # Curves used by the experiment                                              #
 # ---------------------------------------------------------------------------
 
 # 40-bit toy curve: y^2 = x^3 + x + 53 over F_p, prime order N = 0xffffff87c1.
-# The order was found by point counting and verified in test_m3.py.
+# The order was found by point counting and verified in tests/test_m3.py.
 TOY_P = 1099511627689
 TOY_A = 1
 TOY_B = 53
@@ -324,8 +327,12 @@ def run_experiment(
     )
 
     if save_path is not None:
-        Path(save_path).write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-        print(f"saved        : {save_path}")
+        destination = Path(save_path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
+            json.dumps(results, indent=2) + "\n", encoding="utf-8"
+        )
+        print(f"saved        : {destination}")
 
     return results
 
@@ -340,14 +347,14 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument(
         "--no-save",
         action="store_true",
-        help="do not write m3_ecdlp_results.json",
+        help="do not write results/m3_ecdlp_results.json",
     )
     args = parser.parse_args(argv)
 
     curve, generator = (
         (SMALL_CURVE, SMALL_GENERATOR) if args.small else (TOY_CURVE, TOY_GENERATOR)
     )
-    output = None if args.no_save else Path(__file__).with_name("m3_ecdlp_results.json")
+    output = None if args.no_save else RESULTS_DIR / "m3_ecdlp_results.json"
     if args.small and output is not None:
         output = None  # never overwrite the 40-bit results with the toy run
     run_experiment(curve, generator, save_path=output)

@@ -9,7 +9,7 @@ Measures, on this machine with warm-up runs and many repetitions:
 
 Also records the exact wire sizes (32-byte private scalar, 33-byte public
 key, 64-byte signature) and checks determinism.  Raw per-run samples are
-saved to m4_ecdsa_results.json next to this file.
+saved to results/m4_ecdsa_results.json.
 
 Usage:
     python m4_ecdsa_benchmark.py [--repetitions 100] [--warmup 10] [--no-save]
@@ -39,6 +39,9 @@ from m4_ecdsa import (
 BENCHMARK_MESSAGE = b"m4 ecdsa benchmark message"
 DEFAULT_REPETITIONS = 100
 DEFAULT_WARMUP = 10
+
+# Generated benchmark outputs live in results/, not beside the source.
+RESULTS_DIR = Path(__file__).resolve().parent / "results"
 
 
 def _measure_ms(operation: Callable[[], object], repetitions: int) -> list[float]:
@@ -174,10 +177,12 @@ def run_benchmark(
     )
 
     if save_path is not None:
-        Path(save_path).write_text(
+        destination = Path(save_path)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(
             json.dumps(results, indent=2) + "\n", encoding="utf-8"
         )
-        print(f"saved: {save_path}")
+        print(f"saved: {destination}")
 
     return results
 
@@ -199,13 +204,13 @@ def main(argv: Sequence[str] | None = None) -> None:
     parser.add_argument(
         "--no-save",
         action="store_true",
-        help="do not write m4_ecdsa_results.json",
+        help="do not write results/m4_ecdsa_results.json",
     )
     args = parser.parse_args(argv)
     output = (
         None
         if args.no_save
-        else Path(__file__).with_name("m4_ecdsa_results.json")
+        else RESULTS_DIR / "m4_ecdsa_results.json"
     )
     run_benchmark(args.repetitions, args.warmup, save_path=output)
 

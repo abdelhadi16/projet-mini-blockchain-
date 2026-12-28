@@ -1,7 +1,7 @@
 """
 test_b3_pow.py -- tests for Member 1's Layer B task: proof of work (b3_pow.py).
 
-Run with:  python -m unittest test_b3_pow -v
+Run with:  python -m unittest tests.test_b3_pow -v
 """
 
 from __future__ import annotations

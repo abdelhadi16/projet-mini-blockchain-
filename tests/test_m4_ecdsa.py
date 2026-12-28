@@ -1,7 +1,7 @@
 """
 test_m4_ecdsa.py -- tests for Layer M ECDSA (m4_ecdsa.py, attacks, benchmark).
 
-Run with:  python -m unittest test_m4_ecdsa -v
+Run with:  python -m unittest tests.test_m4_ecdsa -v
 """
 
 from __future__ import annotations
