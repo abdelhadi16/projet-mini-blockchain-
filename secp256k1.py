@@ -1,91 +1,91 @@
-from math_basics import mod_add, mod_sub, mod_mul, mod_inv, mod_pow
-# secp256k1 curve parameters
+"""
+secp256k1.py -- backward-compatible tuple API over m3_curves.py.
 
-P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2F
-A = 0
-B = 7
-Gx = 0x79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798
-Gy = 0x483ADA7726A3C4655DA4FBFC0E1108A8FD17B448A68554199C47D08FFB10D4B8
-N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+Neila's original file duplicated the secp256k1 parameters and point
+operations.  The single implementation is now ``m3_curves.SECP256K1``;
+this wrapper keeps the old tuple-based names working for any code that
+still imports them, without maintaining a second curve implementation.
+
+New code should import ``SECP256K1`` and ``G_SECP256K1`` directly from
+m3_curves.py, or use the high-level functions in m4_ecdsa.py.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from m3_curves import (
+    G_SECP256K1,
+    N_SECP256K1,
+    P_SECP256K1,
+    SECP256K1,
+    WeierstrassPoint,
+)
+
+# Old scalar/coordinate constants (points in the old API are tuples / None).
+P = P_SECP256K1
+A = SECP256K1.a
+B = SECP256K1.b
+Gx = G_SECP256K1.x
+Gy = G_SECP256K1.y
+N = N_SECP256K1
 G = (Gx, Gy)
 
-def is_on_curve(point):
-    if point is None:
-        return True
-    x, y = point
-    left = mod_mul(y, y, P)
+CURVE = SECP256K1
 
-    x_squared = mod_mul(x, x, P)
-    x_cubed = mod_mul(x_squared, x, P)
 
-    right = mod_add(
-        mod_add(x_cubed, mod_mul(A, x, P), P),
-        B,
-        P
-    )  # verifier qu'un point est sur la courbe elliptique secp256k1
-    return left == right
+def _to_point(value: Any) -> WeierstrassPoint:
+    if isinstance(value, WeierstrassPoint):
+        return value
+    if value is None:
+        return CURVE.infinity
+    if isinstance(value, (tuple, list)) and len(value) == 2:
+        x, y = value
+        return WeierstrassPoint(x, y)
+    raise TypeError(f"expected a point tuple (x, y) or None, got {value!r}")
 
-def point_neg(point):
-    if point is None:
+
+def _from_point(point: WeierstrassPoint) -> tuple[int, int] | None:
+    if point.is_infinity:
         return None
-    x, y = point
-    return (x, mod_sub(0, y, P))  #calculer le point négatif d'un point sur la courbe elliptique secp256k1 
-  # mod_sub(0, y, P)= −y mod P=(0−y) mod P
-  
-def point_add(P1, P2): # calculer l'addition de deux points sur la courbe elliptique secp256k1
-    if P1 is None:
-        return P2
-      
-    if P2 is None:
-        return P1
-      
-    x1, y1 = P1
-    x2, y2 = P2
-    
-    # Points opposés
-    if x1 == x2 and mod_add(y1, y2, P) == 0:
-        return None
-      
-    # Doublement
-    if P1 == P2:
-        numerator = mod_add(mod_mul(3, mod_mul(x1, x1, P), P), A, P)
-        denominator = mod_mul(2, y1, P)
-    else:
-        # Addition de deux points différents
-        numerator = mod_sub(y2, y1, P)
-        denominator = mod_sub(x2, x1, P)
-        
-    lam = mod_mul(numerator, mod_inv(denominator, P), P) # pow(a, -1, P) calculer l'inverse modulaire de a modulo P
-    
-    x3 = mod_sub(mod_sub(mod_mul(lam, lam, P), x1, P), x2, P)
-    y3 = mod_sub(
-    mod_mul(lam, mod_sub(x1, x3, P), P),
-    y1,
-    P
-    )
-    
-    return (x3, y3)  
-  
-def scalar_mult(k, point): # calculer la multiplication scalaire d'un point sur la courbe elliptique secp256k1
-    result = None
-    current = point
-    
-    if k < 0:
-     return scalar_mult(-k, point_neg(point))
+    return (point.x, point.y)
 
-    while k > 0:
-        if k & 1:
-            result = point_add(result, current) # si le bit de k est 1, ajouter le point actuel au résultat (k est impair)
-        current = point_add(current, current)
-        k >>= 1 # décaler le bit de k vers la droite
-    return result
-  
-#print(is_on_curve(G))
 
-#G_opposite = point_neg(G)
-#print(G_opposite)
-#print(point_add(G, G_opposite))
+def is_on_curve(point: Any) -> bool:
+    """Check a tuple point (or None for infinity) against secp256k1."""
+    try:
+        converted = _to_point(point)
+    except (TypeError, ValueError):
+        return False
+    return CURVE.is_on_curve(converted)
 
-#G2 = point_add(G, G)
-#print(G2)
-#print(is_on_curve(G2))
+
+def point_neg(point: Any) -> tuple[int, int] | None:
+    """Negate a tuple point; delegated to m3_curves."""
+    return _from_point(CURVE.neg(_to_point(point)))
+
+
+def point_add(first: Any, second: Any) -> tuple[int, int] | None:
+    """Add two tuple points; delegated to m3_curves."""
+    return _from_point(CURVE.add(_to_point(first), _to_point(second)))
+
+
+def scalar_mult(k: int, point: Any) -> tuple[int, int] | None:
+    """Multiply a tuple point by an integer scalar; delegated to m3_curves."""
+    return _from_point(CURVE.mul(k, _to_point(point)))
+
+
+__all__ = [
+    "P",
+    "A",
+    "B",
+    "Gx",
+    "Gy",
+    "N",
+    "G",
+    "CURVE",
+    "is_on_curve",
+    "point_neg",
+    "point_add",
+    "scalar_mult",
+]
