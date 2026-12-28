@@ -3,14 +3,12 @@
 **Module:** ARMO M1 SSI — project proposed by Dr Djamila Dahmani
 **Sources used for this guide:** `../Description du Projet M1SSI.pdf` (professor's
 project description, 2 pages) and `../tasksplitver2didit.docx` (team task split).
-**Repository state at the time of writing:** branch
-`feature/b4-b5-validation-benchmarks`, commit `ed6548f`, **190 unit tests passing**,
-PR #7 open on GitHub (pending teammate approval).
+**Repository state at the time of writing:** `main` branch (PR #7 merged as
+commit `7ff5684`), **190 unit tests passing**.
 
-This document is a working guide for writing the final report and preparing the
-oral defence. It lists every file in the repository, what we implemented, what
-the professor requires, the results that must appear in the report, and a
-page-by-page structure.
+This document is a working guide for writing the final report. It lists every
+file in the repository, what we implemented, what the professor requires, the
+results that must appear in the report, and a page-by-page structure.
 
 ---
 
@@ -61,7 +59,6 @@ implementation errors.
 2. **Report of 20 to 30 pages** covering theory, design, results and critical
    analysis. → This guide defines its structure; the report itself still has to
    be written and assembled.
-3. **Oral demonstration of 15 to 20 minutes.** → Plan in §9.
 
 ---
 
@@ -69,9 +66,8 @@ implementation errors.
 
 Two layers, four tasks each, one Layer M and one Layer B task per member.
 Everyone writes about five pages of the report for their own tasks, including
-personal mathematical demonstrations, and speaks about four minutes at the oral
-defence. Member 4 gathers the pieces, writes the introduction and conclusion,
-and the whole team proofreads.
+personal mathematical demonstrations. Member 4 gathers the pieces, writes the
+introduction and conclusion, and the whole team proofreads.
 
 | Member | Layer M (mathematics) | Layer B (blockchain system) | Main files | Results / demos |
 |---|---|---|---|---|
@@ -496,14 +492,9 @@ for **25–28 pages** of body text (references and appendices included in the
 - [x] Experimental results: keygen/sign/verify timings, key/signature sizes,
       block validation time and throughput for N = 10/100/1000 × three mixes,
       raw data committed, merged tables and charts.
-- [ ] **Merge PR #7 (and PR #6)** into `main`: the repo rules require a
-      teammate approving review; direct push to `main` is rejected. Check
-      GitHub before submission so `main` contains all work.
+- [x] **Merge PR #7 (and PR #6)** into `main`.
 - [ ] **Write and proofread the report** using this guide (20–30 pages,
       including the eight mathematical demonstrations with author names).
-- [ ] **Prepare and rehearse the 15–20 minute oral demonstration** (twice, per
-      the task split) with one speaker per member (~4 min each) and be ready
-      to answer questions and run the attacks/tests live.
 - [ ] Write the short prose discussion of EdDSA side channels and limitations
       (code/demo exists; text still to be written).
 
@@ -544,45 +535,3 @@ python -m attacks.replay_demo --no-save       # three replay scenarios
 Existing committed results under `results/` do not need to be regenerated for
 the report; cite them and keep raw samples as evidence. Record machine and
 Python version from the `environment` fields in the JSON files.
-
----
-
-## 9. Oral demonstration plan (15–20 minutes)
-
-The task split asks every member to speak about four minutes on their own two
-tasks and defend the demonstrations they wrote. Suggested timing:
-
-| Time | Speaker | Content | Live element |
-|---|---|---|---|
-| 0:00–1:30 | Member 4 / coordinator | Context, goals, architecture of Layer M + Layer B, what the demo will show | repo overview / diagram |
-| 1:30–5:30 | Member 1 | Finite fields, hashes, Merkle tree; blocks, header, PoW, mining experiment, fork choice | show `results/b3_mining_results.json`; maybe 2–3 s toy mine at low difficulty |
-| 5:30–9:30 | Member 2 | Curve groups secp256k1/Ed25519, ECDLP experiment, account state and nonce replay protection | `python -m attacks.replay_demo --no-save` |
-| 9:30–13:30 | Member 3 | ECDSA/RFC 6979/low-s, transaction format, nonce attacks and malleability | `python -m attacks.ecdsa_attacks --no-save` |
-| 13:30–17:30 | Member 4 | Ed25519, RFC 8032, nonce reuse, validation pipeline/error codes/mixed network, benchmark summary and critical observations | `python -m attacks.eddsa_nonce_reuse`; show `results/benchmark_summary.md` and charts |
-| 17:30–20:00 | All | Conclusion, limitations, questions | — |
-
-Tips:
-- Do **not** rerun the full `b4_benchmark.py` live (25+ minutes); show the saved
-  tables/charts and mention how to reproduce.
-- Keep the full test command in reserve; if demonstrating tests live, run a
-  targeted fast test file rather than the 70 s full suite.
-- Prepare answers to likely questions:
-  - Why RFC 6979 deterministic nonces instead of random? (removes RNG failure
-    as a source of nonce reuse)
-  - Why low-s? (removes `(r, n-s)` signature malleability and protects tx IDs)
-  - Why `S < L` in EdDSA? (`S` and `S + ell` both satisfy the equation)
-  - Why is the account nonce inside the signed payload? (editing it breaks the
-    signature; replay only accepted once)
-  - Why validate cheap checks before signatures, and why work on a copy?
-    (DoS resistance and atomic state rollback)
-  - Why cumulative work instead of longest chain? (attacker must redo expected
-    work `2^d` per block)
-  - Why is own code slower than `cryptography`? (pure Python vs optimized C;
-    implementation not protocol)
-  - Why is own EdDSA slower than own ECDSA here while the library benchmark
-    reverses the order? (Python arithmetic cost, SHA-512, scalar mult
-    implementation; benchmarks are implementation-dependent)
-  - Why does small-order rejection matter for Ed25519? (cofactor 8 and small
-    subgroups; strict decoding fails closed)
-  - What is not constant-time in our code? (Python branches and big integers;
-    side-channel resistance is not claimed for this teaching implementation)
