@@ -1,14 +1,15 @@
-from crypto.ed25519 import ELL, int_from_le_bytes
-from crypto.eddsa import SCALARS, _sign_with_nonce, challenge, derive_nonce, expand_seed, sign
+from crypto.eddsa import _sign_with_nonce, challenge, derive_nonce, expand_seed, sign
+from m3_curves import F_L_ED25519, L_ED25519
 
 
 def recover_scalar(public: bytes, m1: bytes, sig1: bytes, m2: bytes, sig2: bytes) -> int:
     if sig1[:32] != sig2[:32]:
         raise ValueError("the signatures do not share the same nonce")
-    s1, s2 = int_from_le_bytes(sig1[32:]), int_from_le_bytes(sig2[32:])
+    s1, s2 = int.from_bytes(sig1[32:], "little"), int.from_bytes(sig2[32:], "little")
     k1, k2 = challenge(sig1[:32], public, m1), challenge(sig2[:32], public, m2)
-    # a = (s1 - s2) / (k1 - k2) mod ELL
-    return SCALARS.mul(SCALARS.sub(s1, s2), SCALARS.inv(SCALARS.sub(k1, k2)))
+    # a = (s1 - s2) / (k1 - k2) mod L
+    f = F_L_ED25519
+    return f.mul(f.sub(s1, s2), f.inv(f.sub(k1, k2)))
 
 
 def main() -> None:
@@ -26,8 +27,8 @@ def main() -> None:
     sig1, sig2 = _sign_with_nonce(key, m1, r1), _sign_with_nonce(key, m2, r1)
     recovered = recover_scalar(key.public, m1, sig1, m2, sig2)
     print("  recovered key:", hex(recovered))
-    print("  real key:     ", hex(key.scalar % ELL))
-    print("  equal:", recovered == key.scalar % ELL)
+    print("  real key:     ", hex(key.scalar % L_ED25519))
+    print("  equal:", recovered == key.scalar % L_ED25519)
 
 
 if __name__ == "__main__":

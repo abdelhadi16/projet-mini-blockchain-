@@ -10,8 +10,8 @@ from b1_transaction import (
     sign_transaction,
     verify_transaction,
 )
-from crypto.ed25519 import ELL, int_from_le_bytes, int_to_le_bytes
 from crypto.signature_schemes import ECDSA, EDDSA
+from m3_curves import L_ED25519
 from m4_ecdsa import malleate_signature
 
 ALICE = Wallet(EDDSA, b"\x33" * 32)
@@ -112,8 +112,8 @@ class TestCheckStateless(unittest.TestCase):
         self.assert_invalid(replace(self.tx, scheme=99), "unsupported")
 
     def test_malleated_signature(self):
-        s = int_from_le_bytes(self.tx.signature[32:])
-        malleated = self.tx.signature[:32] + int_to_le_bytes(s + ELL, 32)
+        s = int.from_bytes(self.tx.signature[32:], "little")
+        malleated = self.tx.signature[:32] + (s + L_ED25519).to_bytes(32, "little")
         self.assert_invalid(replace(self.tx, signature=malleated), "invalid signature")
 
 
