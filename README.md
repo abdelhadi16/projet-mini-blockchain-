@@ -16,6 +16,12 @@ transactions, validation) from the task split.
 ├── m4_ecdsa.py               Layer M — ECDSA secp256k1, RFC 6979, low-s (Member 3)
 ├── m4_ecdsa_attacks.py       Layer M — reused/related-nonce attacks, malleability demo
 ├── m4_ecdsa_benchmark.py     Layer M — ECDSA timings and wire sizes
+├── crypto/
+│   ├── eddsa.py              Layer M — Ed25519 signatures, RFC 8032 (Hichem)
+│   └── signature_schemes.py  Common interface for ECDSA and EdDSA (Hichem)
+├── eddsa_nonce_reuse.py      Layer M — EdDSA nonce reuse demo (Hichem)
+├── eddsa_benchmark.py        Layer M — EdDSA timings (Hichem)
+├── b1_transaction.py         Layer B — signed transactions and wallet (Hichem)
 ├── b2_block.py               Layer B — 92-byte header, Merkle root, genesis (Member 1)
 ├── b3_pow.py                 Layer B — difficulty, mining, work, fork choice (Member 1)
 ├── b3_mining_experiment.py   Layer B — mining-as-geometric-process experiment
@@ -25,7 +31,12 @@ transactions, validation) from the task split.
 │   ├── test_m3.py
 │   ├── test_b2_block.py
 │   ├── test_b3_pow.py
-│   └── test_m4_ecdsa.py
+│   ├── test_m4_ecdsa.py
+│   ├── test_math_layer.py
+│   ├── test_eddsa.py
+│   ├── test_signature_schemes.py
+│   ├── test_b1_transaction.py
+│   └── test_integration.py
 └── results/                  Generated JSON results (committed for the report)
     ├── m3_ecdlp_results.json
     ├── b3_mining_results.json
@@ -36,8 +47,8 @@ transactions, validation) from the task split.
 Core modules stay at the repository root so flat imports such as
 `from m3_curves import SECP256K1` and teammate branches keep working.  Tests
 and generated results are kept apart from the implementation in `tests/` and
-`results/`.  Future teammate modules (`b1_transaction.py`, `b4_validation.py`,
-`b5_state.py`, EdDSA) belong at the root alongside the existing ones.
+`results/`.  Future teammate modules (`b4_validation.py`,
+`b5_state.py`) belong at the root alongside the existing ones.
 
 ## Running the tests
 
@@ -62,6 +73,13 @@ python m4_ecdsa_benchmark.py
 ```
 
 Pass `--no-save` where supported to avoid overwriting the committed results.
+
+The EdDSA scripts only print their results:
+
+```powershell
+python eddsa_nonce_reuse.py
+python eddsa_benchmark.py
+```
 
 ## ECDSA API (Hichem's transactions / Neila's validation)
 
