@@ -23,6 +23,7 @@ from crypto.eddsa import (
     sign,
     verify,
 )
+from eddsa_nonce_reuse import recover_scalar
 from tests.test_ed25519 import ORDER_8
 
 VECTORS = json.loads(Path(__file__).with_name("rfc8032_vectors.json").read_text())
@@ -131,9 +132,7 @@ class TestNonces(unittest.TestCase):
     def test_reused_nonce_leaks_the_scalar(self):
         key = expand_seed(SEED)
         first, second = (_sign_with_nonce(key, m, 12345) for m in (b"a", b"b"))
-        s1, s2 = (int_from_le_bytes(sig[32:]) for sig in (first, second))
-        k1, k2 = (challenge(first[:32], key.public, m) for m in (b"a", b"b"))
-        recovered = SCALARS.mul(SCALARS.sub(s1, s2), SCALARS.inv(SCALARS.sub(k1, k2)))
+        recovered = recover_scalar(key.public, b"a", first, b"b", second)
         self.assertEqual(recovered, key.scalar % ELL)
 
 
