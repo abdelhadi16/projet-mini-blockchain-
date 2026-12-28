@@ -1,7 +1,4 @@
 """
-b3_pow.py -- Layer B, Member 1 (Elhadi): proof of work, cumulative work and
-fork choice.
-
 Specification implemented here (B3):
 
   * difficulty accepted only in the fixed range 1..255, with
