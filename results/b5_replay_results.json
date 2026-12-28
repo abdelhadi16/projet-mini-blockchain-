@@ -1,0 +1,57 @@
+{
+  "sender": "6c8f8607dbe87077a62a2990ce07d94aaf749df7",
+  "recipient": "b14705888f4a68391a09aa5968dd25d16c3bba7b",
+  "scheme": "EdDSA",
+  "captured_transaction": {
+    "amount": 250000,
+    "nonce": 1,
+    "tx_id": "fba2834e6393c403678f85a6c4d453ceff52ea1b90ac68a8657d0c0faa7d190c"
+  },
+  "scenario_1_toy_ledger_without_nonces": {
+    "description": "toy ledger without nonces: rebroadcast drains Alice",
+    "transaction_amount": 250000,
+    "alice_start_balance": 1000000,
+    "alice_balance_after_each_accepted_application": [
+      1000000,
+      750000,
+      500000,
+      250000,
+      0
+    ],
+    "accepted_applications": 4,
+    "rebroadcast_after_first_was_accepted": true,
+    "alice_final_balance": 0,
+    "alice_drained": true,
+    "toy_total_supply_after": 2000000
+  },
+  "scenario_2_real_ledger_rejects_replay": {
+    "description": "real ledger rejects the rebroadcast with NONCE",
+    "alice_before": 1000000,
+    "bob_before": 1000000,
+    "accepted_first_submission": true,
+    "after_first_submission": {
+      "alice": 750000,
+      "bob": 1250000,
+      "nonce": 1
+    },
+    "rebroadcast_rejected": true,
+    "rebroadcast_error_code": "NONCE",
+    "rebroadcast_error": "account 6c8f8607dbe87077a62a2990ce07d94aaf749df7 last nonce 1, expected 2, got 1",
+    "alice_final_balance": 750000,
+    "bob_final_balance": 1250000,
+    "alice_final_nonce": 1,
+    "balances_unchanged_by_replay": true,
+    "total_supply_before": 4000000,
+    "total_supply_after": 4000000,
+    "total_supply_constant": true
+  },
+  "scenario_3_attacker_edits_nonce": {
+    "description": "editing the nonce breaks the signature",
+    "original_nonce": 1,
+    "edited_nonce": 2,
+    "edited_transaction_rejected": true,
+    "edited_transaction_error": "invalid signature",
+    "signature_still_valid": false
+  },
+  "all_expectations_met": true
+}

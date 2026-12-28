@@ -1,0 +1,398 @@
+{
+  "benchmark": "block_validation",
+  "warmup_runs": 1,
+  "repetitions": {
+    "10": 3,
+    "100": 3,
+    "1000": 2
+  },
+  "block_sizes": [
+    10,
+    100,
+    1000
+  ],
+  "mixes": [
+    "ecdsa",
+    "eddsa",
+    "mixed"
+  ],
+  "protocol": {
+    "difficulty": 8,
+    "transaction_amount": 1,
+    "transaction_payload_bytes": 61,
+    "signature_sizes_bytes": {
+      "ECDSA": 64,
+      "EdDSA": 64
+    },
+    "public_key_sizes_bytes": {
+      "ECDSA": 33,
+      "EdDSA": 32
+    },
+    "private_key_sizes_bytes": {
+      "ECDSA": 32,
+      "EdDSA": 32
+    },
+    "validation_rules": "validate_block: height, link, difficulty, PoW, Merkle, time, stateless+funds+nonce, signature verification last"
+  },
+  "blocks": [
+    {
+      "size": 10,
+      "mix": "ecdsa",
+      "scheme_counts": {
+        "ecdsa": 10,
+        "eddsa": 0
+      },
+      "warmup_runs": 1,
+      "repetitions": 3,
+      "block_hash": "00a5056e74574d7c2964e0c49fc93635a2396180deb0774518e7ce8388a0278e",
+      "merkle_root": "882a0a03bb1f5a6223478b93c3855e6509734a267d69998c454e7ed9925de32c",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 928.4051,
+        "median_ms": 862.6831,
+        "stdev_ms": 118.928338,
+        "min_ms": 856.8419,
+        "max_ms": 1065.6903,
+        "samples_ms": [
+          856.8419,
+          862.6831,
+          1065.6903
+        ]
+      },
+      "throughput_tx_per_second": 10.882,
+      "throughput_samples_tx_per_second": [
+        11.671,
+        11.592,
+        9.384
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 10,
+      "mix": "eddsa",
+      "scheme_counts": {
+        "ecdsa": 0,
+        "eddsa": 10
+      },
+      "warmup_runs": 1,
+      "repetitions": 3,
+      "block_hash": "0008a8c6d6268c7c0a6c3b0b2d7918b3678e69d9b3631be3cd38436a81eeb785",
+      "merkle_root": "1376a97a7b054143a6cb4891ff6b551d222e89e99635e9747e5cf605fadac5ac",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 2326.5655,
+        "median_ms": 2226.5805,
+        "stdev_ms": 176.283507,
+        "min_ms": 2223.0063,
+        "max_ms": 2530.1097,
+        "samples_ms": [
+          2226.5805,
+          2530.1097,
+          2223.0063
+        ]
+      },
+      "throughput_tx_per_second": 4.314,
+      "throughput_samples_tx_per_second": [
+        4.491,
+        3.952,
+        4.498
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 10,
+      "mix": "mixed",
+      "scheme_counts": {
+        "ecdsa": 5,
+        "eddsa": 5
+      },
+      "warmup_runs": 1,
+      "repetitions": 3,
+      "block_hash": "00c9c76bdb4305c17b51a7623c62b7cdfd765793118cacc49cc155c3f9bb2462",
+      "merkle_root": "c1ba19c38ffd6eb9c6be5e9b10251795bb23da2e2ad0c6e2960e3dfb022a78d3",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 1869.9553,
+        "median_ms": 1873.4752,
+        "stdev_ms": 447.398935,
+        "min_ms": 1420.8068,
+        "max_ms": 2315.5839,
+        "samples_ms": [
+          1420.8068,
+          1873.4752,
+          2315.5839
+        ]
+      },
+      "throughput_tx_per_second": 5.565,
+      "throughput_samples_tx_per_second": [
+        7.038,
+        5.338,
+        4.319
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 100,
+      "mix": "ecdsa",
+      "scheme_counts": {
+        "ecdsa": 100,
+        "eddsa": 0
+      },
+      "warmup_runs": 1,
+      "repetitions": 3,
+      "block_hash": "00e2395cca24ff4c42e6f1061953c634cdda3cdafe27d9c1e2d6ca92c06673c2",
+      "merkle_root": "0ac44db4a198ab01e40f5ad1bb3f34e51647c0bbfceb470cffee89d440979ee0",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 10042.5982,
+        "median_ms": 9902.4143,
+        "stdev_ms": 271.332778,
+        "min_ms": 9870.0323,
+        "max_ms": 10355.348,
+        "samples_ms": [
+          9870.0323,
+          10355.348,
+          9902.4143
+        ]
+      },
+      "throughput_tx_per_second": 9.962,
+      "throughput_samples_tx_per_second": [
+        10.132,
+        9.657,
+        10.099
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 100,
+      "mix": "eddsa",
+      "scheme_counts": {
+        "ecdsa": 0,
+        "eddsa": 100
+      },
+      "warmup_runs": 1,
+      "repetitions": 3,
+      "block_hash": "001041b1591242b14b4a1da7897612003624ee6a5e164c82cc4bd6215bbc98d9",
+      "merkle_root": "66b18f244087e438a5274b1da4d150acd1dca50bce463f0100d8d589b9ce6cf4",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 16617.351133,
+        "median_ms": 16605.6,
+        "stdev_ms": 58.01063,
+        "min_ms": 16566.1157,
+        "max_ms": 16680.3377,
+        "samples_ms": [
+          16680.3377,
+          16566.1157,
+          16605.6
+        ]
+      },
+      "throughput_tx_per_second": 6.018,
+      "throughput_samples_tx_per_second": [
+        5.995,
+        6.036,
+        6.022
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 100,
+      "mix": "mixed",
+      "scheme_counts": {
+        "ecdsa": 50,
+        "eddsa": 50
+      },
+      "warmup_runs": 1,
+      "repetitions": 3,
+      "block_hash": "0063394d5de200e4db2071f0c27c76ab9e270e7846a5533efe312974cd07b3a7",
+      "merkle_root": "41e7895398522cccc13b75aec94d7e58d5a96e221e159c29ea2e249e7729e204",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 12552.244633,
+        "median_ms": 12436.37,
+        "stdev_ms": 230.916536,
+        "min_ms": 12402.2102,
+        "max_ms": 12818.1537,
+        "samples_ms": [
+          12402.2102,
+          12436.37,
+          12818.1537
+        ]
+      },
+      "throughput_tx_per_second": 7.968,
+      "throughput_samples_tx_per_second": [
+        8.063,
+        8.041,
+        7.801
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 1000,
+      "mix": "ecdsa",
+      "scheme_counts": {
+        "ecdsa": 1000,
+        "eddsa": 0
+      },
+      "warmup_runs": 1,
+      "repetitions": 2,
+      "block_hash": "009ab92f6076f449a21d0952fb438886a31930217312b27ffda3bbac3523153d",
+      "merkle_root": "12b23b5a9c61c29637ac7129253632a32c9a0261d052c96b5b695bfb70788b37",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 99396.15635,
+        "median_ms": 99396.15635,
+        "stdev_ms": 1225.023961,
+        "min_ms": 98529.9336,
+        "max_ms": 100262.3791,
+        "samples_ms": [
+          100262.3791,
+          98529.9336
+        ]
+      },
+      "throughput_tx_per_second": 10.062,
+      "throughput_samples_tx_per_second": [
+        9.974,
+        10.149
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 1000,
+      "mix": "eddsa",
+      "scheme_counts": {
+        "ecdsa": 0,
+        "eddsa": 1000
+      },
+      "warmup_runs": 1,
+      "repetitions": 2,
+      "block_hash": "000b3a05c0f961decf89f2261683579d042a206f97f98d9c268a6ab44a20b69f",
+      "merkle_root": "e7e88ab2648130c9b27c440cb1a7b16a2584325209136aecc10fa95c6c384a2e",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 206479.2961,
+        "median_ms": 206479.2961,
+        "stdev_ms": 17614.94732,
+        "min_ms": 194023.6474,
+        "max_ms": 218934.9448,
+        "samples_ms": [
+          218934.9448,
+          194023.6474
+        ]
+      },
+      "throughput_tx_per_second": 4.861,
+      "throughput_samples_tx_per_second": [
+        4.568,
+        5.154
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    },
+    {
+      "size": 1000,
+      "mix": "mixed",
+      "scheme_counts": {
+        "ecdsa": 500,
+        "eddsa": 500
+      },
+      "warmup_runs": 1,
+      "repetitions": 2,
+      "block_hash": "00c76af17d22b3075853b758596a169599ab3041a433ff08d73162e3434dd969",
+      "merkle_root": "6888852d663502a928cfb3e5b0397a42452ccb7cac528509755571e42ec9f4b3",
+      "difficulty": 8,
+      "validation_time_ms": {
+        "mean_ms": 135969.7752,
+        "median_ms": 135969.7752,
+        "stdev_ms": 2672.81357,
+        "min_ms": 134079.8106,
+        "max_ms": 137859.7398,
+        "samples_ms": [
+          137859.7398,
+          134079.8106
+        ]
+      },
+      "throughput_tx_per_second": 7.356,
+      "throughput_samples_tx_per_second": [
+        7.254,
+        7.458
+      ],
+      "checks": {
+        "valid_block_accepted": true,
+        "state_unchanged_for_next_run": true,
+        "merkle_root_matches": true,
+        "pow_valid": true,
+        "transaction_count": true,
+        "expected_scheme_counts": true,
+        "all_signatures_valid": true
+      }
+    }
+  ],
+  "environment": {
+    "python": "3.13.0",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64"
+  }
+}
