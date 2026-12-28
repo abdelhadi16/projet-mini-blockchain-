@@ -2,17 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from crypto.ed25519 import (
-    BASE,
-    ELL,
-    P,
-    decode_point,
-    encode_point,
-    int_from_le_bytes,
-    int_to_le_bytes,
-)
 from crypto.eddsa import (
-    SCALARS,
     _sign_with_nonce,
     challenge,
     clamp,
@@ -23,12 +13,17 @@ from crypto.eddsa import (
     sign,
     verify,
 )
-from tests.test_ed25519 import ORDER_8
+from m3_curves import B_ED25519, ED25519, F_L_ED25519, L_ED25519, P_ED25519
 
 VECTORS = json.loads(Path(__file__).with_name("rfc8032_vectors.json").read_text())
 
 SEED = bytes(range(32))
 MESSAGE = b"message"
+
+ORDER_8 = ED25519.decode_point(
+    bytes.fromhex("26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05"),
+    reject_small_order=False,
+)
 
 
 class TestRfc8032Vectors(unittest.TestCase):
@@ -82,37 +77,38 @@ class TestStrictVerification(unittest.TestCase):
         self.assertFalse(verify(self.public[:-1], MESSAGE, self.signature))
 
     def test_s_plus_ell_is_rejected(self):
-        r_bytes, s = self.signature[:32], int_from_le_bytes(self.signature[32:])
-        self.assertEqual((s + ELL) * BASE, s * BASE)
-        for bad in (s + ELL, ELL):
-            self.assertFalse(verify(self.public, MESSAGE, r_bytes + int_to_le_bytes(bad, 32)))
+        r_bytes, s = self.signature[:32], int.from_bytes(self.signature[32:], "little")
+        self.assertEqual(ED25519.mul(s + L_ED25519, B_ED25519), ED25519.mul(s, B_ED25519))
+        for bad in (s + L_ED25519, L_ED25519):
+            self.assertFalse(verify(self.public, MESSAGE, r_bytes + bad.to_bytes(32, "little")))
 
     def test_public_key_with_y_not_below_p_is_rejected(self):
-        for y in range(P, 2**255):
-            self.assertFalse(verify(int_to_le_bytes(y, 32), MESSAGE, self.signature))
+        for y in range(P_ED25519, 2**255):
+            self.assertFalse(verify(y.to_bytes(32, "little"), MESSAGE, self.signature))
 
     def test_r_with_y_not_below_p_is_rejected(self):
         key = expand_seed(SEED)
         self.assertTrue(verify(self.public, MESSAGE, _sign_with_nonce(key, MESSAGE, 0)))
-        r_bytes = int_to_le_bytes(P + 1, 32)
-        s = SCALARS.mul(challenge(r_bytes, self.public, MESSAGE), key.scalar)
-        self.assertFalse(verify(self.public, MESSAGE, r_bytes + int_to_le_bytes(s, 32)))
+        r_bytes = (P_ED25519 + 1).to_bytes(32, "little")
+        s = F_L_ED25519.mul(challenge(r_bytes, self.public, MESSAGE), key.scalar)
+        self.assertFalse(verify(self.public, MESSAGE, r_bytes + s.to_bytes(32, "little")))
 
     def test_small_order_keys_are_rejected(self):
-        forged = encode_point(5 * BASE) + int_to_le_bytes(5, 32)
+        forged = ED25519.encode_point(ED25519.mul(5, B_ED25519)) + (5).to_bytes(32, "little")
         for n in range(8):
-            self.assertFalse(verify(encode_point(n * ORDER_8), MESSAGE, forged))
+            self.assertFalse(verify(ED25519.encode_point(ED25519.mul(n, ORDER_8)), MESSAGE, forged))
 
     def test_plain_equation_rejects_what_the_cofactored_one_accepts(self):
         key = expand_seed(SEED)
         r = derive_nonce(key.prefix, MESSAGE)
-        r_bytes = encode_point(r * BASE + ORDER_8)
+        r_bytes = ED25519.encode_point(ED25519.add(ED25519.mul(r, B_ED25519), ORDER_8))
         k = challenge(r_bytes, self.public, MESSAGE)
-        s = SCALARS.add(r, SCALARS.mul(k, key.scalar))
+        s = F_L_ED25519.add(r, F_L_ED25519.mul(k, key.scalar))
 
-        right = decode_point(r_bytes) + k * decode_point(self.public)
-        self.assertEqual(8 * (s * BASE), 8 * right)
-        self.assertFalse(verify(self.public, MESSAGE, r_bytes + int_to_le_bytes(s, 32)))
+        a = ED25519.decode_point(self.public)
+        right = ED25519.add(ED25519.decode_point(r_bytes), ED25519.mul(k, a))
+        self.assertEqual(ED25519.mul(8 * s, B_ED25519), ED25519.mul(8, right))
+        self.assertFalse(verify(self.public, MESSAGE, r_bytes + s.to_bytes(32, "little")))
 
 
 class TestNonces(unittest.TestCase):
@@ -131,10 +127,11 @@ class TestNonces(unittest.TestCase):
     def test_reused_nonce_leaks_the_scalar(self):
         key = expand_seed(SEED)
         first, second = (_sign_with_nonce(key, m, 12345) for m in (b"a", b"b"))
-        s1, s2 = (int_from_le_bytes(sig[32:]) for sig in (first, second))
+        s1, s2 = (int.from_bytes(sig[32:], "little") for sig in (first, second))
         k1, k2 = (challenge(first[:32], key.public, m) for m in (b"a", b"b"))
-        recovered = SCALARS.mul(SCALARS.sub(s1, s2), SCALARS.inv(SCALARS.sub(k1, k2)))
-        self.assertEqual(recovered, key.scalar % ELL)
+        f = F_L_ED25519
+        recovered = f.mul(f.sub(s1, s2), f.inv(f.sub(k1, k2)))
+        self.assertEqual(recovered, key.scalar % L_ED25519)
 
 
 if __name__ == "__main__":
