@@ -1,7 +1,10 @@
+import contextlib
+import io
 import json
 import unittest
 from pathlib import Path
 
+import eddsa_benchmark
 from crypto.eddsa import (
     _sign_with_nonce,
     challenge,
@@ -13,7 +16,7 @@ from crypto.eddsa import (
     sign,
     verify,
 )
-from eddsa_nonce_reuse import recover_scalar
+from attacks.eddsa_nonce_reuse import recover_scalar
 from m3_curves import B_ED25519, ED25519, F_L_ED25519, L_ED25519, P_ED25519
 
 VECTORS = json.loads(Path(__file__).with_name("rfc8032_vectors.json").read_text())
@@ -130,6 +133,136 @@ class TestNonces(unittest.TestCase):
         first, second = (_sign_with_nonce(key, m, 12345) for m in (b"a", b"b"))
         recovered = recover_scalar(key.public, b"a", first, b"b", second)
         self.assertEqual(recovered, key.scalar % L_ED25519)
+
+
+class TestReferenceLibraryCrossCheck(unittest.TestCase):
+    """Cross-check our Ed25519 implementation against ``cryptography``."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from cryptography.exceptions import InvalidSignature
+            from cryptography.hazmat.primitives import serialization
+            from cryptography.hazmat.primitives.asymmetric import ed25519
+        except ImportError:  # pragma: no cover
+            raise unittest.SkipTest("cryptography is not installed")
+        cls.InvalidSignature = InvalidSignature
+        cls.serialization = serialization
+        cls.ed25519 = ed25519
+        cls.seeds = (SEED, bytes(32))
+        cls.artifacts = []
+        for seed in cls.seeds:
+            our_public = public_key(seed)
+            our_signature = sign(seed, MESSAGE)
+            ref_private = ed25519.Ed25519PrivateKey.from_private_bytes(seed)
+            ref_public_key = ref_private.public_key()
+            ref_public = ref_public_key.public_bytes(
+                serialization.Encoding.Raw, serialization.PublicFormat.Raw
+            )
+            ref_signature = ref_private.sign(MESSAGE)
+            cls.artifacts.append(
+                {
+                    "seed": seed,
+                    "our_public": our_public,
+                    "our_signature": our_signature,
+                    "ref_public_key": ref_public_key,
+                    "ref_public": ref_public,
+                    "ref_signature": ref_signature,
+                }
+            )
+
+    def test_public_keys_match_reference_library(self):
+        for item in self.artifacts:
+            with self.subTest(seed=item["seed"].hex()):
+                self.assertEqual(item["our_public"], item["ref_public"])
+                ref_from_ours = self.ed25519.Ed25519PublicKey.from_public_bytes(
+                    item["our_public"]
+                )
+                self.assertEqual(
+                    ref_from_ours.public_bytes(
+                        self.serialization.Encoding.Raw,
+                        self.serialization.PublicFormat.Raw,
+                    ),
+                    item["ref_public"],
+                )
+
+    def test_our_signatures_are_byte_identical_and_verify_in_library(self):
+        for item in self.artifacts:
+            with self.subTest(seed=item["seed"].hex()):
+                # Ed25519 is deterministic: same seed + message = same bytes.
+                self.assertEqual(item["our_signature"], item["ref_signature"])
+                # Raises InvalidSignature if the library rejects it.
+                item["ref_public_key"].verify(item["our_signature"], MESSAGE)
+
+    def test_reference_signatures_verify_with_our_code(self):
+        for item in self.artifacts:
+            with self.subTest(seed=item["seed"].hex()):
+                self.assertTrue(
+                    verify(item["our_public"], MESSAGE, item["ref_signature"])
+                )
+                self.assertFalse(
+                    verify(item["our_public"], MESSAGE + b"!", item["ref_signature"])
+                )
+
+    def test_s_plus_ell_is_rejected_by_our_code_and_library(self):
+        item = self.artifacts[0]
+        r_bytes, s = (
+            item["our_signature"][:32],
+            int.from_bytes(item["our_signature"][32:], "little"),
+        )
+        malleated = r_bytes + (s + L_ED25519).to_bytes(32, "little")
+        self.assertFalse(verify(item["our_public"], MESSAGE, malleated))
+        with self.assertRaises(self.InvalidSignature):
+            item["ref_public_key"].verify(malleated, MESSAGE)
+
+
+class TestEddsaBenchmark(unittest.TestCase):
+    def test_benchmark_matches_ecdsa_rules_and_schema(self):
+        import m4_ecdsa_benchmark
+
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            results = eddsa_benchmark.run_benchmark(
+                repetitions=1, warmup=0, save_path=None
+            )
+        self.assertEqual(results["algorithm"], "EdDSA")
+        self.assertEqual(results["curve"], "Ed25519")
+        # Same message and rules as the ECDSA benchmark.
+        self.assertEqual(
+            results["message_hex"],
+            m4_ecdsa_benchmark.BENCHMARK_MESSAGE.hex(),
+        )
+        self.assertEqual(
+            results["message_size_bytes"],
+            len(m4_ecdsa_benchmark.BENCHMARK_MESSAGE),
+        )
+        self.assertEqual(results["warmup_runs"], 0)
+        self.assertEqual(results["repetitions"], 1)
+        self.assertEqual(
+            results["sizes"],
+            {"private_key_bytes": 32, "public_key_bytes": 32, "signature_bytes": 64},
+        )
+        for operation in ("keygen", "sign", "verify"):
+            summary = results["timings_ms"][operation]
+            for key in (
+                "mean_ms",
+                "median_ms",
+                "stdev_ms",
+                "min_ms",
+                "max_ms",
+                "samples_ms",
+            ):
+                self.assertIn(key, summary)
+            self.assertEqual(len(summary["samples_ms"]), 1)
+            self.assertGreater(summary["mean_ms"], 0)
+        self.assertTrue(all(results["checks"].values()))
+        self.assertEqual(results["environment"]["python"].count(".") >= 1, True)
+
+    def test_benchmark_parameter_validation(self):
+        with self.assertRaises(ValueError):
+            eddsa_benchmark.run_benchmark(repetitions=0, warmup=0)
+        with self.assertRaises(ValueError):
+            eddsa_benchmark.run_benchmark(repetitions=1, warmup=-1)
 
 
 if __name__ == "__main__":

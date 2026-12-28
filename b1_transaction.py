@@ -76,7 +76,13 @@ def verify_transaction(tx: Transaction) -> bool:
     return get_scheme(tx.scheme).verify(tx.public_key, tx.payload(), tx.signature)
 
 
-def check_stateless(tx: Transaction, chain_id: int = CHAIN_ID) -> None:
+def check_stateless_fields(tx: Transaction, chain_id: int = CHAIN_ID) -> None:
+    """Cheap, signature-free stateless rules for a transaction.
+
+    Used by the validator to run every cheap check (including the account
+    state rules) before paying for signature verification, and by
+    ``check_stateless`` as its first phase.
+    """
     if tx.chain_id != chain_id:
         raise InvalidTransactionError(f"chain_id {tx.chain_id}, expected {chain_id}")
     try:
@@ -89,6 +95,10 @@ def check_stateless(tx: Transaction, chain_id: int = CHAIN_ID) -> None:
         raise InvalidTransactionError("wrong signature size")
     if tx.amount == 0:
         raise InvalidTransactionError("amount must be positive")
+
+
+def check_stateless(tx: Transaction, chain_id: int = CHAIN_ID) -> None:
+    check_stateless_fields(tx, chain_id)
     if not verify_transaction(tx):
         raise InvalidTransactionError("invalid signature")
 

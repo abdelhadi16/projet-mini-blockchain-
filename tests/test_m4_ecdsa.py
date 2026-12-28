@@ -13,8 +13,8 @@ import unittest
 from unittest.mock import patch
 
 import m4_ecdsa
-import m4_ecdsa_attacks
 import m4_ecdsa_benchmark
+from attacks import ecdsa_attacks
 from m3_curves import (
     F_N_SECP256K1,
     F_P_SECP256K1,
@@ -547,7 +547,7 @@ class TestAttacks(unittest.TestCase):
     def test_reused_nonce_recovery_with_canonical_low_s(self):
         sig1 = self._sign(self.MSG1, self.NONCE)
         sig2 = self._sign(self.MSG2, self.NONCE)
-        recovered = m4_ecdsa_attacks.recover_private_key_reused_nonce(
+        recovered = ecdsa_attacks.recover_private_key_reused_nonce(
             self.MSG1, sig1, self.MSG2, sig2
         )
         self.assertEqual(recovered, self.PRIVATE_KEY)
@@ -564,7 +564,7 @@ class TestAttacks(unittest.TestCase):
         ]
         for name, sig1, sig2 in cases:
             with self.subTest(case=name):
-                recovered = m4_ecdsa_attacks.recover_private_key_reused_nonce(
+                recovered = ecdsa_attacks.recover_private_key_reused_nonce(
                     self.MSG1, sig1, self.MSG2, sig2
                 )
                 self.assertEqual(recovered, self.PRIVATE_KEY)
@@ -572,27 +572,27 @@ class TestAttacks(unittest.TestCase):
     def test_reused_nonce_attack_rejects_bad_inputs(self):
         sig1 = self._sign(self.MSG1, self.NONCE)
         sig2 = self._sign(self.MSG2, self.NONCE + 1)
-        with self.assertRaises(m4_ecdsa_attacks.AttackError):
-            m4_ecdsa_attacks.recover_private_key_reused_nonce(
+        with self.assertRaises(ecdsa_attacks.AttackError):
+            ecdsa_attacks.recover_private_key_reused_nonce(
                 self.MSG1, sig1, self.MSG2, sig2
             )
         # Same message, same nonce -> identical signatures, no new equation.
         same = self._sign(self.MSG1, self.NONCE)
-        with self.assertRaises(m4_ecdsa_attacks.AttackError):
-            m4_ecdsa_attacks.recover_private_key_reused_nonce(
+        with self.assertRaises(ecdsa_attacks.AttackError):
+            ecdsa_attacks.recover_private_key_reused_nonce(
                 self.MSG1, sig1, self.MSG1, same
             )
-        with self.assertRaises(m4_ecdsa_attacks.AttackError):
-            m4_ecdsa_attacks.recover_private_key_reused_nonce(
+        with self.assertRaises(ecdsa_attacks.AttackError):
+            ecdsa_attacks.recover_private_key_reused_nonce(
                 self.MSG1, sig1[:-1], self.MSG2, sig1
             )
         bad_r = _raw_signature(0, 1)
-        with self.assertRaises(m4_ecdsa_attacks.AttackError):
-            m4_ecdsa_attacks.recover_private_key_reused_nonce(
+        with self.assertRaises(ecdsa_attacks.AttackError):
+            ecdsa_attacks.recover_private_key_reused_nonce(
                 self.MSG1, bad_r, self.MSG2, sig1
             )
         with self.assertRaises(TypeError):
-            m4_ecdsa_attacks.recover_private_key_reused_nonce(
+            ecdsa_attacks.recover_private_key_reused_nonce(
                 "not bytes", sig1, self.MSG2, sig1  # type: ignore[arg-type]
             )
 
@@ -605,7 +605,7 @@ class TestAttacks(unittest.TestCase):
                 sig1 = self._sign(self.MSG1, self.NONCE)
                 sig2 = self._sign(self.MSG2, nonce2)
                 recovered = (
-                    m4_ecdsa_attacks.recover_private_key_related_nonces(
+                    ecdsa_attacks.recover_private_key_related_nonces(
                         self.MSG1, sig1, self.MSG2, sig2, a, b
                     )
                 )
@@ -625,7 +625,7 @@ class TestAttacks(unittest.TestCase):
         ):
             with self.subTest(case=name):
                 recovered = (
-                    m4_ecdsa_attacks.recover_private_key_related_nonces(
+                    ecdsa_attacks.recover_private_key_related_nonces(
                         self.MSG1, sig1, self.MSG2, sig2, a, b
                     )
                 )
@@ -635,19 +635,19 @@ class TestAttacks(unittest.TestCase):
         sig1 = self._sign(self.MSG1, self.NONCE)
         nonce2 = (3 * self.NONCE + 5) % N
         sig2 = self._sign(self.MSG2, nonce2)
-        with self.assertRaises(m4_ecdsa_attacks.AttackError):
-            m4_ecdsa_attacks.recover_private_key_related_nonces(
+        with self.assertRaises(ecdsa_attacks.AttackError):
+            ecdsa_attacks.recover_private_key_related_nonces(
                 self.MSG1, sig1, self.MSG2, sig2, 3, 6
             )
         with self.assertRaises(TypeError):
-            m4_ecdsa_attacks.recover_private_key_related_nonces(
+            ecdsa_attacks.recover_private_key_related_nonces(
                 self.MSG1, sig1, self.MSG2, sig2, "3", 5  # type: ignore[arg-type]
             )
 
     def test_demo_runner(self):
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
-            results = m4_ecdsa_attacks.run_demos(save_path=None)
+            results = ecdsa_attacks.run_demos(save_path=None)
         self.assertTrue(results["reused_nonce"]["match"])
         self.assertTrue(results["reused_nonce"]["both_signatures_verify"])
         self.assertTrue(results["related_nonces"]["match"])

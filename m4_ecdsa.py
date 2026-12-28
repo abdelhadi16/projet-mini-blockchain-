@@ -20,7 +20,7 @@ all point arithmetic uses ``SECP256K1`` from m3_curves.py.  The base field
 modulus p is never used for a scalar quantity.
 
 The two attack demonstrations (reused nonce and related nonces) and the
-malleability demo live in m4_ecdsa_attacks.py.  The old ecdsa.py module is
+malleability demo live in attacks/ecdsa_attacks.py.  The old ecdsa.py module is
 kept only as a thin re-export of this file.
 """
 

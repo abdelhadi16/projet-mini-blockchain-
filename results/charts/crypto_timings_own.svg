@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="460" viewBox="0 0 760 460">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="380.0" y="26" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="600" fill="#1f2937">Own signature code timings (mean ms)</text>
+<rect x="78" y="38" width="14" height="14" rx="2" fill="#2563eb"/>
+<text x="97" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#374151">ECDSA</text>
+<rect x="138.0" y="38" width="14" height="14" rx="2" fill="#059669"/>
+<text x="157.0" y="50" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#374151">EdDSA</text>
+<line x1="78" y1="382.00" x2="736" y2="382.00" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="386.00" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">0.0</text>
+<line x1="78" y1="318.40" x2="736" y2="318.40" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="322.40" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">51.7</text>
+<line x1="78" y1="254.80" x2="736" y2="254.80" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="258.80" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">103.5</text>
+<line x1="78" y1="191.20" x2="736" y2="191.20" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="195.20" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">155.2</text>
+<line x1="78" y1="127.60" x2="736" y2="127.60" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="131.60" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">207.0</text>
+<line x1="78" y1="64.00" x2="736" y2="64.00" stroke="#e5e7eb" stroke-width="1"/>
+<text x="70" y="68.00" text-anchor="end" font-family="Segoe UI, Arial, sans-serif" font-size="11" fill="#4b5563">258.7</text>
+<line x1="78" y1="64" x2="78" y2="382" stroke="#374151" stroke-width="1.5"/>
+<line x1="78" y1="382" x2="736" y2="382" stroke="#374151" stroke-width="1.5"/>
+<text x="20" y="223.0" text-anchor="middle" transform="rotate(-90 20 223.0)" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#374151">time (ms)</text>
+<rect x="108.71" y="325.42" width="76.96" height="56.58" fill="#2563eb"><title>ECDSA — keygen: 46.03</title></rect>
+<rect x="187.67" y="260.94" width="76.96" height="121.06" fill="#059669"><title>EdDSA — keygen: 98.49</title></rect>
+<text x="187.67" y="404" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2937">keygen</text>
+<rect x="328.04" y="325.70" width="76.96" height="56.30" fill="#2563eb"><title>ECDSA — sign: 45.8</title></rect>
+<rect x="407.00" y="98.07" width="76.96" height="283.93" fill="#059669"><title>EdDSA — sign: 231</title></rect>
+<text x="407.00" y="404" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2937">sign</text>
+<rect x="547.37" y="267.38" width="76.96" height="114.62" fill="#2563eb"><title>ECDSA — verify: 93.24</title></rect>
+<rect x="626.33" y="148.89" width="76.96" height="233.11" fill="#059669"><title>EdDSA — verify: 189.6</title></rect>
+<text x="626.33" y="404" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#1f2937">verify</text>
+</svg>
