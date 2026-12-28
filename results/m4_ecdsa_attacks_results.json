@@ -1,0 +1,44 @@
+{
+  "reused_nonce": {
+    "private_key_hex": "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0",
+    "recovered_private_key_hex": "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0",
+    "match": true,
+    "nonce_hex": "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff",
+    "message1_utf8": "attack demo: pay Alice 10 coins",
+    "message2_utf8": "attack demo: pay Bob 20 coins",
+    "signature1_hex": "c2a4c3969a1acfd0a67f8881a894f0db3b36f7f1dde0b053b988bf7cff325f6c122ae916bd9569736115925146a977f1c780d136ee2fcfd98756af2246c1eec4",
+    "signature2_hex": "c2a4c3969a1acfd0a67f8881a894f0db3b36f7f1dde0b053b988bf7cff325f6c73dcf1592725ed0b52e0a8bf41c27ce6df503374cd3d06d289d944163a66b3b5",
+    "public_key_hex": "023284bae4a1b693dfbe8ac67400e4891f3b53681c5159a315561051f3d2c57139",
+    "both_signatures_verify": true
+  },
+  "related_nonces": {
+    "private_key_hex": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+    "recovered_private_key_hex": "1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809",
+    "match": true,
+    "a": 3,
+    "b": 5,
+    "nonce1_hex": "0f0e0d0c0b0a09080706050403020100f0e0d0c0b0a090807060504030201000",
+    "nonce2_hex": "2d2a2724211e1b1815120f0c09060302d2a2724211e1b1815120f0c090603005",
+    "relation_check": true,
+    "message1_utf8": "related nonce demo: pay Carol 7 coins",
+    "message2_utf8": "related nonce demo: pay Dave 9 coins",
+    "signature1_hex": "c0d45cc9276ca926ee5515e2e5128c51e65be87f70a996b3d3bd5b37a26da3367834e695af2c98de69269a2cc0b35d798432b9ffd373c96ae4018034b1f7566a",
+    "signature2_hex": "66ed301d70ee469341aca0fecd015c1723cb6c021b8f50e3f370c52db5b4d82a3d2af6e9b17194a1d24ec7e62f2501b703face420655ee0e3ac4c3d149d1cc06",
+    "public_key_hex": "03867698c8917c53c16bd7f77ed96a43757da51ef5bdee51e7d48353714cfbcc19",
+    "both_signatures_verify": true
+  },
+  "malleability": {
+    "private_key_hex": "0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0",
+    "public_key_hex": "023284bae4a1b693dfbe8ac67400e4891f3b53681c5159a315561051f3d2c57139",
+    "message_utf8": "malleability demo: pay Erin 5 coins",
+    "canonical_signature_hex": "b19f335a34ef72ee69a095d5bc5e247c9629132f891c629ebffe707de59a012c0ce9dbab519f8b3444f014b14ed958da1e0f31be875b593af69d885cddad5798",
+    "alternate_signature_hex": "b19f335a34ef72ee69a095d5bc5e247c9629132f891c629ebffe707de59a012cf3162454ae6074cbbb0feb4eb126a7249c9fab2827ed4700c934d62ff288e9a9",
+    "canonical_r_hex": "b19f335a34ef72ee69a095d5bc5e247c9629132f891c629ebffe707de59a012c",
+    "canonical_s_hex": "0ce9dbab519f8b3444f014b14ed958da1e0f31be875b593af69d885cddad5798",
+    "alternate_s_hex": "f3162454ae6074cbbb0feb4eb126a7249c9fab2827ed4700c934d62ff288e9a9",
+    "canonical_verifies_low_s": true,
+    "alternate_verifies_plain_ecdsa": true,
+    "alternate_rejected_by_low_s_verifier": true,
+    "demo_ok": true
+  }
+}

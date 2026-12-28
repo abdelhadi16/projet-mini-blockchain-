@@ -1,0 +1,94 @@
+{
+  "seed": 2026,
+  "trials_per_difficulty": 1000,
+  "results": [
+    {
+      "difficulty": 1,
+      "trials": 1000,
+      "mean_hashes": 1.993,
+      "theoretical_mean": 2,
+      "mean_over_theoretical": 0.9965,
+      "std_hashes": 1.442,
+      "theoretical_std": 1.414,
+      "min_hashes": 1,
+      "max_hashes": 13
+    },
+    {
+      "difficulty": 2,
+      "trials": 1000,
+      "mean_hashes": 3.997,
+      "theoretical_mean": 4,
+      "mean_over_theoretical": 0.9992,
+      "std_hashes": 3.362,
+      "theoretical_std": 3.464,
+      "min_hashes": 1,
+      "max_hashes": 23
+    },
+    {
+      "difficulty": 3,
+      "trials": 1000,
+      "mean_hashes": 7.608,
+      "theoretical_mean": 8,
+      "mean_over_theoretical": 0.951,
+      "std_hashes": 7.171,
+      "theoretical_std": 7.483,
+      "min_hashes": 1,
+      "max_hashes": 60
+    },
+    {
+      "difficulty": 4,
+      "trials": 1000,
+      "mean_hashes": 16.693,
+      "theoretical_mean": 16,
+      "mean_over_theoretical": 1.0433,
+      "std_hashes": 16.208,
+      "theoretical_std": 15.492,
+      "min_hashes": 1,
+      "max_hashes": 113
+    },
+    {
+      "difficulty": 5,
+      "trials": 1000,
+      "mean_hashes": 29.861,
+      "theoretical_mean": 32,
+      "mean_over_theoretical": 0.9332,
+      "std_hashes": 29.754,
+      "theoretical_std": 31.496,
+      "min_hashes": 1,
+      "max_hashes": 257
+    },
+    {
+      "difficulty": 6,
+      "trials": 1000,
+      "mean_hashes": 63.125,
+      "theoretical_mean": 64,
+      "mean_over_theoretical": 0.9863,
+      "std_hashes": 62.988,
+      "theoretical_std": 63.498,
+      "min_hashes": 1,
+      "max_hashes": 464
+    },
+    {
+      "difficulty": 7,
+      "trials": 1000,
+      "mean_hashes": 130.628,
+      "theoretical_mean": 128,
+      "mean_over_theoretical": 1.0205,
+      "std_hashes": 130.563,
+      "theoretical_std": 127.499,
+      "min_hashes": 1,
+      "max_hashes": 1030
+    },
+    {
+      "difficulty": 8,
+      "trials": 1000,
+      "mean_hashes": 256.076,
+      "theoretical_mean": 256,
+      "mean_over_theoretical": 1.0003,
+      "std_hashes": 251.995,
+      "theoretical_std": 255.5,
+      "min_hashes": 1,
+      "max_hashes": 1989
+    }
+  ]
+}

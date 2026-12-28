@@ -1,5 +1,5 @@
 import random
-from L1M1 import (mod_add, mod_sub, mod_mul, mod_inv, mod_pow, mod_sqrt, legendre,NotInvertibleError)
+from math_basics import (mod_add, mod_sub, mod_mul, mod_inv, mod_pow, mod_sqrt, legendre, NotInvertibleError)
 
 
 

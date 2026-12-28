@@ -1,0 +1,23 @@
+{
+  "curve": "toy-40-bit",
+  "p": 1099511627689,
+  "order": 1099511596993,
+  "order_bits": 40,
+  "sqrt_order": 1048575,
+  "secret": 348403967003,
+  "bsgs": {
+    "value": 348403967003,
+    "baby_steps": 1048576,
+    "giant_steps": 332264,
+    "total_steps": 1380840,
+    "steps_over_sqrt_order": 1.317,
+    "seconds": 24.0984
+  },
+  "pollard_rho": {
+    "value": 348403967003,
+    "steps": 2676636,
+    "restarts": 1,
+    "steps_over_sqrt_order": 2.553,
+    "seconds": 76.7176
+  }
+}
