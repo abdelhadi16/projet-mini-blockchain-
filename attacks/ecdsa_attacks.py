@@ -1,5 +1,5 @@
 """
-m4_ecdsa_attacks.py -- Layer M, Member 3 (Neila): nonce attacks on ECDSA.
+attacks/ecdsa_attacks.py -- Layer M, Member 3 (Neila): nonce attacks on ECDSA.
 
 Three demonstrations, each runnable from the command line:
 
@@ -19,16 +19,23 @@ the derived public key.  The numeric demo output is written to
 results/m4_ecdsa_attacks_results.json.
 
 Usage:
-    python m4_ecdsa_attacks.py            # run demos, save results JSON
-    python m4_ecdsa_attacks.py --no-save  # run demos without writing a file
+    python -m attacks.ecdsa_attacks            # run demos, save results JSON
+    python attacks/ecdsa_attacks.py            # same, directly
+    python -m attacks.ecdsa_attacks --no-save  # run demos without writing a file
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
 from typing import Any, Sequence
+
+# Allow both `python -m attacks.ecdsa_attacks` and `python attacks/ecdsa_attacks.py`.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from m3_curves import F_N_SECP256K1, N_SECP256K1
 from m4_ecdsa import (
@@ -46,8 +53,8 @@ from m4_ecdsa import (
 N = N_SECP256K1
 _FN = F_N_SECP256K1
 
-# Generated demo outputs live in results/, not beside the source.
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+# Generated demo outputs live in the repo-level results/, not beside the source.
+RESULTS_DIR = _REPO_ROOT / "results"
 
 
 class AttackError(ValueError):

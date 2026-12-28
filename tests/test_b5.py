@@ -1,6 +1,6 @@
 """
 test_b5.py -- tests for Member 2's Layer B task: account state and replay
-protection (b5_state.py, b5_replay_demo.py).
+protection (b5_state.py, attacks/replay_demo.py).
 
 Run with:  python -m unittest tests.test_b5 -v
 """
@@ -10,7 +10,7 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-import b5_replay_demo
+from attacks import replay_demo
 from b1_transaction import (
     CHAIN_ID,
     Transaction,
@@ -310,7 +310,7 @@ class TestReplay(unittest.TestCase):
         self.assertEqual(state.total_supply(), TOTAL_GENESIS_SUPPLY)
 
     def test_replay_demo_scenarios(self):
-        results = b5_replay_demo.run_demo()
+        results = replay_demo.run_demo()
         self.assertTrue(results["all_expectations_met"])
 
         toy = results["scenario_1_toy_ledger_without_nonces"]

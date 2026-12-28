@@ -1,5 +1,5 @@
 """
-b5_replay_demo.py -- Layer B, Member 2: replay attack demonstration.
+attacks/replay_demo.py -- Layer B, Member 2: replay attack demonstration.
 
 Three scenarios with the same captured transaction (Alice -> Bob):
 
@@ -15,23 +15,29 @@ Three scenarios with the same captured transaction (Alice -> Bob):
 Raw results are saved to results/b5_replay_results.json.
 
 Usage:
-    python b5_replay_demo.py [--no-save]
+    python -m attacks.replay_demo [--no-save]     # or: python attacks/replay_demo.py
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import sys
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Sequence
+
+# Allow both `python -m attacks.replay_demo` and `python attacks/replay_demo.py`.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 from b1_transaction import InvalidTransactionError, Wallet, check_stateless
 from b2_block import GENESIS_ALLOCATION, GENESIS_DEMO_EDDSA_SEEDS
 from b5_state import StateError, genesis_state
 from crypto.signature_schemes import EDDSA
 
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = _REPO_ROOT / "results"
 
 
 def run_demo() -> dict[str, Any]:

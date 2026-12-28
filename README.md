@@ -14,12 +14,14 @@ transactions, validation) from the task split.
 ├── m3_curves.py              Layer M — secp256k1 + Ed25519 curve groups (Member 2)
 ├── m3_ecdlp.py               Layer M — BSGS / Pollard rho ECDLP experiment (Member 2)
 ├── m4_ecdsa.py               Layer M — ECDSA secp256k1, RFC 6979, low-s (Member 3)
-├── m4_ecdsa_attacks.py       Layer M — reused/related-nonce attacks, malleability demo
 ├── m4_ecdsa_benchmark.py     Layer M — ECDSA timings and wire sizes
+├── attacks/                  Attack demos (runnable with `python -m attacks.<name>`)
+│   ├── ecdsa_attacks.py      Layer M — reused/related-nonce attacks, malleability demo
+│   ├── eddsa_nonce_reuse.py  Layer M — EdDSA nonce reuse demo (Hichem)
+│   └── replay_demo.py        Layer B — replay demo: toy ledger vs real ledger vs edited nonce
 ├── crypto/
 │   ├── eddsa.py              Layer M — Ed25519 signatures, RFC 8032 (Hichem)
 │   └── signature_schemes.py  Common interface for ECDSA and EdDSA (Hichem)
-├── eddsa_nonce_reuse.py      Layer M — EdDSA nonce reuse demo (Hichem)
 ├── eddsa_benchmark.py        Layer M — EdDSA timings (Hichem)
 ├── b1_transaction.py         Layer B — signed transactions and wallet (Hichem)
 ├── b2_block.py               Layer B — 92-byte header, Merkle root, genesis (Member 1)
@@ -28,7 +30,6 @@ transactions, validation) from the task split.
 ├── b4_validation.py          Layer B — ordered block/chain validation, fork choice (Member 4)
 ├── b4_benchmark.py           Layer B — block validation time and throughput benchmark
 ├── b5_state.py               Layer B — account balances, account nonces, replay protection (Member 2)
-├── b5_replay_demo.py         Layer B — replay demo: toy ledger vs real ledger vs edited nonce
 ├── merge_benchmarks.py       Merged ECDSA/EdDSA own-vs-library tables, cost model and SVG charts
 ├── ecdsa.py                  Compatibility shim re-exporting m4_ecdsa.py
 ├── secp256k1.py              Compatibility shim delegating to m3_curves.py
@@ -58,9 +59,9 @@ transactions, validation) from the task split.
 ```
 
 Core modules stay at the repository root so flat imports such as
-`from m3_curves import SECP256K1` and teammate branches keep working.  Tests
-and generated results are kept apart from the implementation in `tests/` and
-`results/`.
+`from m3_curves import SECP256K1` and teammate branches keep working.  Tests,
+attack demonstrations and generated results are kept apart from the
+implementation in `tests/`, `attacks/` and `results/`.
 
 ## Running the tests
 
@@ -80,13 +81,20 @@ Each script writes its JSON output into `results/`:
 python m3_ecdlp.py                 # 40-bit toy curve (takes ~1.5 min)
 python m3_ecdlp.py --small         # quick 14-bit check
 python b3_mining_experiment.py
-python b5_replay_demo.py           # three replay scenarios -> results/b5_replay_results.json
-python m4_ecdsa_attacks.py
 python m4_ecdsa_benchmark.py       # own ECDSA timings -> results/m4_ecdsa_results.json
 python eddsa_benchmark.py          # own EdDSA timings, same rules -> results/m4_eddsa_results.json
 python b4_benchmark.py             # block validation throughput (N=10/100/1000, 3 mixes)
 python merge_benchmarks.py         # merged tables, cost model, charts, own vs library
-python eddsa_nonce_reuse.py        # prints the nonce-reuse demonstration
+```
+
+Attack demonstrations live in `attacks/` and can be run either as modules or
+as scripts:
+
+```powershell
+python -m attacks.replay_demo      # three replay scenarios -> results/b5_replay_results.json
+python -m attacks.ecdsa_attacks    # nonce/malleability attacks -> results/m4_ecdsa_attacks_results.json
+python -m attacks.eddsa_nonce_reuse  # prints the nonce-reuse demonstration
+# direct form also works: python attacks/ecdsa_attacks.py
 ```
 
 Pass `--no-save` where supported to avoid overwriting the committed results.

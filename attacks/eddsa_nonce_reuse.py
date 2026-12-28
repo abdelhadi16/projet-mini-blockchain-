@@ -1,3 +1,25 @@
+"""
+attacks/eddsa_nonce_reuse.py -- Layer M: EdDSA reused-nonce scalar recovery.
+
+Demonstrates that signing two different messages with the same EdDSA nonce
+leaks the private scalar:
+
+    a = (s1 - s2) / (k1 - k2) mod L
+
+Usage:
+    python -m attacks.eddsa_nonce_reuse    # or: python attacks/eddsa_nonce_reuse.py
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+# Allow both `python -m attacks.eddsa_nonce_reuse` and direct execution.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
 from crypto.eddsa import _sign_with_nonce, challenge, derive_nonce, expand_seed, sign
 from m3_curves import F_L_ED25519, L_ED25519
 
