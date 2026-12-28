@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Callable
 
+import m4_ecdsa as ecdsa
 from crypto import eddsa
 
 ECDSA = 1
@@ -22,7 +23,32 @@ class SignatureScheme:
     verify: Callable[[bytes, bytes, bytes], bool]
 
 
+def _ecdsa_generate_secret() -> bytes:
+    return ecdsa.private_key_to_bytes(ecdsa.generate_private_key())
+
+
+def _ecdsa_public_key(secret: bytes) -> bytes:
+    return ecdsa.public_key_from_private(ecdsa.private_key_from_bytes(secret))
+
+
+def _ecdsa_sign(secret: bytes, message: bytes) -> bytes:
+    return ecdsa.sign(message, ecdsa.private_key_from_bytes(secret))
+
+
+def _ecdsa_verify(public: bytes, message: bytes, signature: bytes) -> bool:
+    return ecdsa.verify(message, signature, public)
+
+
 SCHEMES = {
+    ECDSA: SignatureScheme(
+        "ECDSA",
+        ecdsa.PUBLIC_KEY_SIZE,
+        ecdsa.SIGNATURE_SIZE,
+        _ecdsa_generate_secret,
+        _ecdsa_public_key,
+        _ecdsa_sign,
+        _ecdsa_verify,
+    ),
     EDDSA: SignatureScheme(
         "EdDSA",
         eddsa.PUBLIC_KEY_SIZE,
