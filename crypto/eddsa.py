@@ -3,23 +3,12 @@ from __future__ import annotations
 import os
 from typing import NamedTuple
 
-from crypto.ed25519 import (
-    BASE,
-    ELL,
-    InvalidPointError,
-    decode_point,
-    encode_point,
-    int_from_le_bytes,
-    int_to_le_bytes,
-)
-from math_operations import Field
+from m3_curves import B_ED25519, ED25519, F_L_ED25519, L_ED25519, PointDecodingError
 from math_utils import sha512
 
 SEED_SIZE = 32
 PUBLIC_KEY_SIZE = 32
 SIGNATURE_SIZE = 64
-
-SCALARS = Field(ELL)
 
 
 class ExpandedKey(NamedTuple):
@@ -45,7 +34,7 @@ def clamp(data: bytes) -> int:
     raw[0] &= 0b1111_1000
     raw[31] &= 0b0111_1111
     raw[31] |= 0b0100_0000
-    return int_from_le_bytes(raw)
+    return int.from_bytes(raw, "little")
 
 
 def expand_seed(seed: bytes) -> ExpandedKey:
@@ -53,7 +42,7 @@ def expand_seed(seed: bytes) -> ExpandedKey:
         raise ValueError(f"seed must be {SEED_SIZE} bytes, got {len(seed)}")
     digest = sha512(seed)
     scalar = clamp(digest[:32])
-    return ExpandedKey(scalar, digest[32:], encode_point(scalar * BASE))
+    return ExpandedKey(scalar, digest[32:], ED25519.encode_point(ED25519.mul(scalar, B_ED25519)))
 
 
 def public_key(seed: bytes) -> bytes:
@@ -76,29 +65,28 @@ def sign(seed: bytes, message: bytes) -> bytes:
 
 def _sign_with_nonce(key: ExpandedKey, message: bytes, r: int) -> bytes:
 
-    r_bytes = encode_point(r * BASE)
+    r_bytes = ED25519.encode_point(ED25519.mul(r, B_ED25519))
     k = challenge(r_bytes, key.public, message)
-    s = SCALARS.add(r, SCALARS.mul(k, key.scalar))
-    return r_bytes + int_to_le_bytes(s, 32)
+    s = F_L_ED25519.add(r, F_L_ED25519.mul(k, key.scalar))
+    return r_bytes + s.to_bytes(32, "little")
 
 
 def verify(public: bytes, message: bytes, signature: bytes) -> bool:
 
     if len(signature) != SIGNATURE_SIZE:
         return False
-    r_bytes, s = signature[:32], int_from_le_bytes(signature[32:])
-    if s >= ELL:
+    r_bytes, s = signature[:32], int.from_bytes(signature[32:], "little")
+    if s >= L_ED25519:
         return False
     try:
-        a = decode_point(public)
-    except InvalidPointError:
-        return False
-    if a.is_small_order():
+        a = ED25519.decode_point(public)
+    except PointDecodingError:
         return False
     k = challenge(r_bytes, public, message)
 
-    return encode_point(s * BASE + k * -a) == r_bytes
+    r = ED25519.add(ED25519.mul(s, B_ED25519), ED25519.mul(k, ED25519.neg(a)))
+    return ED25519.encode_point(r) == r_bytes
 
 
 def _hash_to_scalar(*parts: bytes) -> int:
-    return int_from_le_bytes(sha512(b"".join(parts))) % ELL
+    return int.from_bytes(sha512(b"".join(parts)), "little") % L_ED25519
