@@ -17,8 +17,12 @@ transactions, validation) from the task split.
 ├── m4_ecdsa_benchmark.py     Layer M — ECDSA timings and wire sizes
 ├── attacks/                  Attack demos (runnable with `python -m attacks.<name>`)
 │   ├── ecdsa_attacks.py      Layer M — reused/related-nonce attacks, malleability demo
+│   ├── ecdsa_small_nonce.py  Layer M — small/biased nonce brute force from one signature
 │   ├── eddsa_nonce_reuse.py  Layer M — EdDSA nonce reuse demo (Hichem)
-│   └── replay_demo.py        Layer B — replay demo: toy ledger vs real ledger vs edited nonce
+│   ├── eddsa_attacks.py      Layer M — EdDSA S + L malleability and small-order key forgery
+│   ├── replay_demo.py        Layer B — replay demo: toy ledger vs real ledger vs edited nonce
+│   ├── cross_scheme_replay.py Layer B — cross-chain and cross-scheme replay / relabelling
+│   └── double_spend.py       Layer B — same-nonce double spend and block overspend
 ├── crypto/
 │   ├── eddsa.py              Layer M — Ed25519 signatures, RFC 8032 (Hichem)
 │   └── signature_schemes.py  Common interface for ECDSA and EdDSA (Hichem)
@@ -52,6 +56,10 @@ transactions, validation) from the task split.
     ├── b5_replay_results.json
     ├── m4_ecdsa_results.json
     ├── m4_ecdsa_attacks_results.json
+    ├── ecdsa_small_nonce_results.json
+    ├── eddsa_attacks_results.json
+    ├── cross_scheme_replay_results.json
+    ├── double_spend_results.json
     ├── m4_eddsa_results.json
     ├── b4_validation_benchmark_results.json
     ├── benchmark_summary.json / benchmark_summary.md
@@ -93,7 +101,11 @@ as scripts:
 ```powershell
 python -m attacks.replay_demo      # three replay scenarios -> results/b5_replay_results.json
 python -m attacks.ecdsa_attacks    # nonce/malleability attacks -> results/m4_ecdsa_attacks_results.json
+python -m attacks.ecdsa_small_nonce  # small-nonce brute force -> results/ecdsa_small_nonce_results.json
 python -m attacks.eddsa_nonce_reuse  # prints the nonce-reuse demonstration
+python -m attacks.eddsa_attacks    # EdDSA S + L and small-order key -> results/eddsa_attacks_results.json
+python -m attacks.cross_scheme_replay  # chain/scheme replay -> results/cross_scheme_replay_results.json
+python -m attacks.double_spend     # block double-spend / overspend -> results/double_spend_results.json
 # direct form also works: python attacks/ecdsa_attacks.py
 ```
 

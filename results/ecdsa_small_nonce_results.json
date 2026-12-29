@@ -1,0 +1,23 @@
+{
+  "private_key_hex": "1f2e3d4c5b6a798897a6b5c4d3e2f10f1e2d3c4b5a69788796a5b4c3d2e1f000",
+  "public_key_hex": "03b5b2a1a12813659429f6c4eab59b6e8aa6c5d1c0e082884b86615355501c7766",
+  "message_utf8": "small nonce demo: pay Bob 25 coins",
+  "signature_hex": "60e6c2401ea790d84bb95e78731bca0889a57c0e38b87f46668ee16d31221e1735f6099421cd19a735e1ed3b056f19fa001e58acf1a33f48eb2ea30665011b39",
+  "r_hex": "60e6c2401ea790d84bb95e78731bca0889a57c0e38b87f46668ee16d31221e17",
+  "s_hex": "35f6099421cd19a735e1ed3b056f19fa001e58acf1a33f48eb2ea30665011b39",
+  "true_nonce": 3011,
+  "true_nonce_hex": "0000000000000000000000000000000000000000000000000000000000000bc3",
+  "nonce_bits": 12,
+  "max_nonce": 4096,
+  "recovered_private_key_hex": "1f2e3d4c5b6a798897a6b5c4d3e2f10f1e2d3c4b5a69788796a5b4c3d2e1f000",
+  "match": true,
+  "small_nonce_found": 3011,
+  "effective_nonce_hex": "fffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd036357e",
+  "low_s_flipped": true,
+  "x_matches": 1,
+  "point_additions": 3010,
+  "search_space": 4096,
+  "signature_verifies": true,
+  "recovered_signature_verifies": true,
+  "demo_ok": true
+}
