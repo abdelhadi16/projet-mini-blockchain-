@@ -4,7 +4,8 @@
 **Sources used for this guide:** `../Description du Projet M1SSI.pdf` (professor's
 project description, 2 pages) and `../tasksplitver2didit.docx` (team task split).
 **Repository state at the time of writing:** `main` branch (PR #7 merged as
-commit `7ff5684`), **190 unit tests passing**.
+commit `7ff5684`); PR #9 adds four additional attack demos and brings the suite
+to **209 unit tests passing**; PR #8 updates this guide to cover them.
 
 This document is a working guide for writing the final report. It lists every
 file in the repository, what we implemented, what the professor requires, the
@@ -48,14 +49,16 @@ implementation errors.
 | **a. Étude théorique** | Synthesis of the algebraic structures and correctness proofs of both verification schemes. | `math_basics.py`, `math_operations.py`, `math_utils.py`, `m3_curves.py`, `m3_ecdlp.py`, `m4_ecdsa.py`, `crypto/eddsa.py`; proofs to write in report (see §5) |
 | **b. Cryptographic layer** | Modular arithmetic, curve operations, keygen, sign, verify for ECDSA and EdDSA, first from scratch, then compared with a reference library. | Own code in `m3_curves.py`, `m4_ecdsa.py`, `crypto/eddsa.py`; library cross-checks in `tests/test_m4_ecdsa.py` and `tests/test_eddsa.py`; comparison in `merge_benchmarks.py` / `results/benchmark_summary.*` |
 | **c. Blockchain layer** | Transaction format (sender = public key, recipient, amount, nonce/timestamp, signature); blocks, hashing, chaining, Merkle root; simple PoW and full chain validation; both signature schemes in the same network with a scheme-type field. | `b1_transaction.py`, `b2_block.py`, `b3_pow.py`, `b4_validation.py`, `b5_state.py`, `crypto/signature_schemes.py`; mixed-network tests in `tests/test_b4.py` |
-| **d. Security analysis** | Demo of ECDSA nonce reuse/bias key recovery; discussion of `(r, s)` malleability and low-s countermeasure; transaction replay attack and account-nonce protection; discussion of EdDSA's resistance to nonce faults and side channels. | Demos in `attacks/ecdsa_attacks.py`, `attacks/eddsa_nonce_reuse.py`, `attacks/replay_demo.py`; results in `results/m4_ecdsa_attacks_results.json`, `results/b5_replay_results.json`; validation tamper/replay tests in `tests/test_b4.py`; side-channel discussion still to be written in prose |
+| **d. Security analysis** | Demo of ECDSA nonce reuse/bias key recovery; discussion of `(r, s)` malleability and low-s countermeasure; transaction replay attack and account-nonce protection; discussion of EdDSA's resistance to nonce faults and side channels. | Demos in `attacks/ecdsa_attacks.py`, `attacks/ecdsa_small_nonce.py`, `attacks/eddsa_nonce_reuse.py`, `attacks/eddsa_attacks.py`, `attacks/replay_demo.py`, `attacks/cross_scheme_replay.py`, `attacks/double_spend.py`; results in `results/m4_ecdsa_attacks_results.json`, `results/ecdsa_small_nonce_results.json`, `results/eddsa_attacks_results.json`, `results/b5_replay_results.json`, `results/cross_scheme_replay_results.json`, `results/double_spend_results.json`; validation tamper/replay tests in `tests/test_b4.py`, dedicated attack tests in `tests/test_ecdsa_small_nonce.py`, `tests/test_eddsa_attacks.py`, `tests/test_cross_scheme_replay.py`, `tests/test_double_spend.py`; side-channel discussion still to be written in prose |
 | **e. Experimental evaluation** | Compare keygen/sign/verify times, key and signature sizes, and block-validation throughput. | `m4_ecdsa_benchmark.py`, `eddsa_benchmark.py`, `b4_benchmark.py`, `merge_benchmarks.py`; raw JSON in `results/`, charts in `results/charts/`, merged summary in `results/benchmark_summary.md` |
 
 ### 1.5 Deliverables (PDF section 5)
 
 1. **Commented source code and GitHub repository**, with unit tests including
-   **RFC 6979** and **RFC 8032** test vectors. → Done on the feature branch
-   (PR #7); needs teammate approval and merge into `main` before submission.
+   **RFC 6979** and **RFC 8032** test vectors. → Done: PR #7 is merged into
+   `main` (`7ff5684`). PR #9 adds the four new attack demos with tests and
+   results; PR #8 updates this guide. Both PR #8 and PR #9 still need teammate
+   approval and merge into `main` before submission.
 2. **Report of 20 to 30 pages** covering theory, design, results and critical
    analysis. → This guide defines its structure; the report itself still has to
    be written and assembled.
@@ -81,6 +84,13 @@ introduction and conclusion, and the whole team proofreads.
 > while the SYSTEM TASK 3/4 headers say the reverse, and some module docstrings
 > use older attributions. Agree once as a team on which name signs each section
 > and each mathematical demonstration.
+
+**Additional attack demos (PR #9):** `attacks/ecdsa_small_nonce.py`
+(Member 3, M4-ECDSA); `attacks/eddsa_attacks.py` (Member 4, M4-EdDSA);
+`attacks/cross_scheme_replay.py` (B1/B4 — Members 3 and 4);
+`attacks/double_spend.py` (B4/B5 — Members 4 and 2). Each has its own test file
+and result JSON listed in §3, §4 and §5.7; agree who presents each in the
+report.
 
 ### The eight mathematical demonstrations expected in the report
 
@@ -126,9 +136,13 @@ projet-mini-blockchain-/
 ├── attacks/
 │   ├── __init__.py
 │   ├── ecdsa_attacks.py       Reused/related nonce key recovery + malleability
+│   ├── ecdsa_small_nonce.py   Small/biased nonce brute force from one signature
 │   ├── eddsa_nonce_reuse.py   Ed25519 reused-nonce scalar recovery
-│   └── replay_demo.py         Replay demo: toy ledger vs real ledger vs edited nonce
-├── tests/                     Unit tests (unittest, 190 tests total)
+│   ├── eddsa_attacks.py       Ed25519 S + L malleability + small-order key forgery
+│   ├── replay_demo.py         Replay demo: toy ledger vs real ledger vs edited nonce
+│   ├── cross_scheme_replay.py Cross-chain replay and cross-scheme relabelling
+│   └── double_spend.py        Same-nonce double spend and sequential overspend
+├── tests/                     Unit tests (unittest, 209 tests total)
 │   ├── __init__.py
 │   ├── rfc8032_vectors.json   RFC 8032 section 7.1 test vectors (5 vectors)
 │   ├── test_math_layer.py     Hashes + Field
@@ -142,7 +156,11 @@ projet-mini-blockchain-/
 │   ├── test_b4.py             Error codes, ordering, atomicity, nonces, mixed, chain, fork, benchmark smoke
 │   ├── test_b5.py             State seeding, check/apply, funds, nonces, supply, replay demo
 │   ├── test_integration.py    Transactions inside blocks
-│   └── test_merge_benchmarks.py   Merged summary, library comparison, cost model, charts
+│   ├── test_merge_benchmarks.py   Merged summary, library comparison, cost model, charts
+│   ├── test_ecdsa_small_nonce.py  Small-nonce scan and single-signature key recovery
+│   ├── test_eddsa_attacks.py      EdDSA S + L malleability and small-order forgery
+│   ├── test_cross_scheme_replay.py  Cross-chain and cross-scheme replay demo
+│   └── test_double_spend.py       Same-nonce double spend, overspend, honest baseline
 └── results/                   Committed raw results and generated summaries
     ├── m3_ecdlp_results.json
     ├── b3_mining_results.json
@@ -150,6 +168,10 @@ projet-mini-blockchain-/
     ├── b5_replay_results.json
     ├── m4_ecdsa_results.json
     ├── m4_ecdsa_attacks_results.json
+    ├── ecdsa_small_nonce_results.json
+    ├── eddsa_attacks_results.json
+    ├── cross_scheme_replay_results.json
+    ├── double_spend_results.json
     ├── m4_eddsa_results.json
     ├── benchmark_summary.json
     ├── benchmark_summary.md
@@ -265,6 +287,29 @@ projet-mini-blockchain-/
   `State` ledger accepts once and rejects the replay with `NONCE` (balances
   unchanged, total supply constant); attacker editing the nonce breaks the
   signature.
+- **`attacks/ecdsa_small_nonce.py`** — recovers the private key from a single
+  ECDSA signature when the nonce is drawn from a small range (demo: 12-bit
+  nonce 3011). Walks `R = kG` incrementally with one point addition per
+  candidate, matches `x(R) mod n == r`, handles low-s normalization by trying
+  both scalar signs `k` and `n - k`, and checks the recovered key against the
+  real public key.
+- **`attacks/eddsa_attacks.py`** — two Ed25519 pitfalls: (a) `(R, S + L)`
+  malleability, accepted by a naive verifier that omits `S < L` but rejected
+  by strict Ed25519 verification; (b) small-order public-key forgery (order-8
+  key, `R = B`, `S = 1`), accepted for any message by a naive cofactored
+  verifier without subgroup checks but rejected by strict decoding
+  (`SmallOrderPointError`).
+- **`attacks/cross_scheme_replay.py`** — a chain-1 ECDSA or EdDSA transaction
+  is rejected on chain 2 by `check_stateless_fields` (`chain_id 1, expected 2`),
+  while a naive verifier ignoring `chain_id` accepts it; relabelling `chain_id`
+  breaks the signature; relabelling the scheme fails on key size and signature
+  verification in both directions; raw ECDSA and EdDSA signatures never
+  cross-verify.
+- **`attacks/double_spend.py`** — two same-nonce payments in one block are
+  rejected with `NONCE` (nonce expected 2, got 1); sequential nonces 1 and 2
+  with two 600,000 payments are rejected with `FUNDS` (shortfall 200,000) even
+  though both pass stateless checks; an honest single-payment block validates
+  and conserves total supply; rejected blocks leave the input state untouched.
 
 ---
 
@@ -278,7 +323,11 @@ projet-mini-blockchain-/
 | ECDSA secp256k1 with RFC 6979 + low-s + cross-check | `m4_ecdsa.py` | `tests/test_m4_ecdsa.py` (RFC 6979 vectors, `cryptography` cross-check both directions, high-s rejected); `results/m4_ecdsa_results.json` |
 | EdDSA Ed25519 with RFC 8032 + cross-check | `crypto/eddsa.py` | `tests/test_eddsa.py` (5 RFC 8032 vectors, `cryptography` cross-check both directions, byte-identical signatures, `S+ell` rejected); `results/m4_eddsa_results.json` |
 | ECDSA nonce attacks + malleability demo | `attacks/ecdsa_attacks.py` | `tests/test_m4_ecdsa.py::TestAttacks`; `results/m4_ecdsa_attacks_results.json` |
+| ECDSA small/biased nonce key recovery from one signature | `attacks/ecdsa_small_nonce.py` | `tests/test_ecdsa_small_nonce.py`; `results/ecdsa_small_nonce_results.json` |
 | EdDSA nonce reuse demo | `attacks/eddsa_nonce_reuse.py` | `tests/test_eddsa.py`; output printed by script |
+| EdDSA `S + L` malleability and small-order key forgery | `attacks/eddsa_attacks.py` | `tests/test_eddsa_attacks.py`; `results/eddsa_attacks_results.json` |
+| Cross-chain replay and cross-scheme relabelling | `attacks/cross_scheme_replay.py` | `tests/test_cross_scheme_replay.py`; `results/cross_scheme_replay_results.json` |
+| Double spend (same nonce) and block overspend | `attacks/double_spend.py` | `tests/test_double_spend.py`; `results/double_spend_results.json` |
 | Transactions with scheme tag, wallet, stateless rules | `b1_transaction.py`, `crypto/signature_schemes.py` | `tests/test_b1_transaction.py`, `tests/test_signature_schemes.py`, `tests/test_integration.py` |
 | Blocks, 92-byte header, Merkle root, genesis, allocation | `b2_block.py` | `tests/test_b2_block.py` |
 | PoW, difficulty rule, cumulative work, fork choice, mining experiment | `b3_pow.py`, `b3_mining_experiment.py` | `tests/test_b3_pow.py`; `results/b3_mining_results.json` |
@@ -287,7 +336,7 @@ projet-mini-blockchain-/
 | Replay demo | `attacks/replay_demo.py` | `results/b5_replay_results.json`; `tests/test_b5.py::TestReplay` |
 | Validation throughput benchmark | `b4_benchmark.py` | `results/b4_validation_benchmark_results.json`; `tests/test_b4.py::TestValidationBenchmarkSmoke` |
 | Merged own-vs-library tables, cost model, charts | `merge_benchmarks.py` | `results/benchmark_summary.json`, `.md`, `results/charts/*.svg`; `tests/test_merge_benchmarks.py` |
-| Full test suite | `python -m unittest discover` | **190 tests OK** (last run: 70 s) |
+| Full test suite | `python -m unittest discover` | **209 tests OK** (last run: ~103 s; includes the 19 new attack tests from PR #9) |
 
 **External dependency:** only `cryptography 50.0.2`, used for cross-checks and
 library comparison; own implementations use the Python standard library and our
@@ -436,6 +485,67 @@ order ≈ `2^40`, `sqrt(order) ≈ 1,048,575`; BSGS recovered the secret in
 rho uses `O(1)` memory but has higher constant; extrapolating to 256-bit curves
 gives about `2^128` operations, i.e. ~128-bit security.
 
+### 5.7 Additional attack results (PR #9)
+
+**Small/biased ECDSA nonce (`results/ecdsa_small_nonce_results.json`):** with a
+12-bit nonce `k = 3011` (search space 4096), the scan finds the matching point
+after 3010 point additions (`x_matches: 1`), recovers the exact private key
+(`match: true`), and both the original and recovered signatures verify
+(`signature_verifies: true`, `recovered_signature_verifies: true`). Because
+the signature is low-s normalized, the effective nonce is `n - k`
+(`low_s_flipped: true`), so the scan must try both scalar signs. At the
+measured pure-Python cost of about 135 µs per point addition, a 32-bit nonce
+would take roughly 6.7 days of direct scanning; 64 bits is infeasible, which
+is why full-size unpredictable nonces (RFC 6979) are required.
+
+**EdDSA pitfalls (`results/eddsa_attacks_results.json`):**
+
+- `S + L` malleability: the original signature is strict-valid
+  (`strict_verify_original: true`); the malleated signature with `S' = S + L`
+  has `malleated_s_at_least_L: true`, is accepted by a naive verifier without
+  the `S < L` check (`naive_verify_without_s_range_malleated: true`) but
+  rejected by strict `verify` (`strict_verify_malleated: false`).
+- Small-order public-key forgery: an order-8 public key, `R = B`, `S = 1`
+  (`point_order: 8`) is rejected by strict decoding with
+  `SmallOrderPointError` (`strict_verify_forged_signature: false`); a naive
+  cofactored verifier without subgroup checks accepts it for the demo message
+  and for any other message (`naive_cofactored_verify_other_message: true`).
+- `all_expectations_met: true`.
+
+**Cross-chain and cross-scheme replay
+(`results/cross_scheme_replay_results.json`):**
+
+- Both a chain-1 ECDSA transaction and a chain-1 EdDSA transaction are valid
+  on chain 1 (`valid_on_signed_chain: true`), rejected on chain 2 with
+  `chain_id 1, expected 2`, yet accepted by a naive verifier ignoring
+  `chain_id` (`naive_verifier_ignoring_chain_id_accepts: true`). Relabelling
+  `chain_id` to 2 changes the signed payload and `tx_id`
+  (`relabelling_changes_tx_id: true`) and fails with `invalid signature`.
+- Relabelling the scheme in either direction fails the stateless size check
+  (`wrong public key size`) and the signature is invalid under the new scheme
+  (`signature_valid_under_new_scheme: false`); `payload_changed` and
+  `tx_id_changed` are true.
+- Raw signatures cross-verify in neither direction: ECDSA verifies as ECDSA and
+  EdDSA as EdDSA, but `ecdsa_signature_verifies_as_eddsa: false` and
+  `eddsa_signature_verifies_as_ecdsa: false`.
+- `all_expectations_met: true`.
+
+**Double spend / overspend (`results/double_spend_results.json`):**
+
+- Same-nonce pair: two signed 400,000 payments (nonces `[1, 1]`) in one mined
+  block are each stateless-valid and individually valid from the start state,
+  but the block is rejected with `NONCE` at transaction position 1 (“last nonce
+  1, expected 2, got 1”) because the second payment is still affordable; state
+  and total supply (4,000,000) are unchanged.
+- Sequential overspend: two 600,000 payments with correct nonces `[1, 2]` both
+  pass stateless checks, but the block is rejected with `FUNDS` (“balance
+  400000, cannot spend 600000”, shortfall 200,000); state and supply are
+  unchanged.
+- Honest baseline: a single 600,000 payment with nonce 1 is accepted (Alice
+  1,000,000 → 400,000, Bob 1,000,000 → 1,600,000, Alice nonce 1, supply
+  constant at 4,000,000); input state is not mutated by validation
+  (`input_state_unchanged: true`). `all_expectations_met: true`.
+
 ---
 
 ## 6. Suggested report structure (20–30 pages)
@@ -453,9 +563,9 @@ for **25–28 pages** of body text (references and appendices included in the
 | **2. Mathematical foundations** | 5–6 | Finite fields, modular inverse, sqrt; SHA-256/512, HMAC, Merkle trees; curves secp256k1 & Ed25519, group law, complete Edwards formulas, cofactor/small-order; ECDLP (BSGS, Pollard rho, 128-bit security); ECDSA (RFC 6979, low-s, correctness); EdDSA (clamping, deterministic nonce, verification, `S < L`) | PDF §3; `math_basics.py`, `math_operations.py`, `math_utils.py`, `m3_curves.py`, `m3_ecdlp.py`, `m4_ecdsa.py`, `crypto/eddsa.py` |
 | **3. Mathematical demonstrations** | 7–9 | The eight required demonstrations (see §2 table), each with claim, assumptions, proof, and numerical check. Label each with its author. If space is tight, integrate them into §2/§4 at the relevant place instead of a separate chapter. | `tasksplitver2didit.docx` §5; tests/scripts for numerical checks |
 | **4. Design and implementation** | 4–5 | Two-layer architecture and interfaces (Layer B only uses `keygen`, `sign`, `verify`, `sha256`, Merkle functions; no curve arithmetic above signatures); file map; transaction payload layout and `tx_id`; address derivation; wallet; 92-byte header; genesis/allocation; PoW target, mining, cumulative work, fork choice; state `balances`/`account_nonce` convention; validation pipeline order 1–9, error code table, atomic copy/rollback; mixed ECDSA/EdDSA network; compatibility shims | PDF §4c; `b1`–`b5`, `crypto/signature_schemes.py`, `README.md` API section |
-| **5. Security analysis** | 3–4 | ECDSA reused nonce and related nonce key recovery (derive formulas, show results table); `(r, s)` malleability and low-s countermeasure; replay attack and account nonce protection (three scenarios, supply constancy); EdDSA reused-nonce scalar recovery and why RFC 8032 derived nonces normally prevent it; EdDSA nonce-fault resistance; side-channel discussion (complete formulas avoid special cases; real libraries use constant-time ladders; **our Python code is variable-time and not side-channel safe**); limitations (no network, no persistent storage, constant difficulty) | PDF §4d; `attacks/*`, `tests/test_b4.py`, `tests/test_b5.py`, `results/m4_ecdsa_attacks_results.json`, `results/b5_replay_results.json` |
+| **5. Security analysis** | 4–5 | ECDSA reused nonce and related nonce key recovery (derive formulas, show results table); ECDSA small/biased nonce recovery from one signature; `(r, s)` malleability and low-s countermeasure; replay attack and account nonce protection (three scenarios, supply constancy); cross-chain replay and cross-scheme relabelling; same-nonce double spend and sequential overspend in one block (atomic rejection, supply conservation); EdDSA reused-nonce scalar recovery and why RFC 8032 derived nonces normally prevent it; EdDSA `S + L` malleability and small-order public-key forgery; EdDSA nonce-fault resistance; side-channel discussion (complete formulas avoid special cases; real libraries use constant-time ladders; **our Python code is variable-time and not side-channel safe**); limitations (no network, no persistent storage, constant difficulty) | PDF §4d; `attacks/ecdsa_attacks.py`, `attacks/ecdsa_small_nonce.py`, `attacks/eddsa_nonce_reuse.py`, `attacks/eddsa_attacks.py`, `attacks/replay_demo.py`, `attacks/cross_scheme_replay.py`, `attacks/double_spend.py`; `tests/test_b4.py`, `tests/test_b5.py`, `tests/test_ecdsa_small_nonce.py`, `tests/test_eddsa_attacks.py`, `tests/test_cross_scheme_replay.py`, `tests/test_double_spend.py`; `results/m4_ecdsa_attacks_results.json`, `results/ecdsa_small_nonce_results.json`, `results/eddsa_attacks_results.json`, `results/b5_replay_results.json`, `results/cross_scheme_replay_results.json`, `results/double_spend_results.json` |
 | **6. Experimental evaluation** | 4–5 | Methodology (one machine, fixed message, warm-up, repetitions, raw data); sizes table; crypto timings own vs library + ratios; charts; validation benchmark table + charts; cost model fit; attack demo summary; mining/ECDLP experiments; critical discussion of what the numbers do and do not prove | PDF §4e; `results/benchmark_summary.md`, raw JSONs, SVG charts |
-| **7. Tests and correctness evidence** | 1–2 | Test strategy, 190 tests, RFC 6979 and RFC 8032 vectors, library cross-checks both directions, one deliberately bad block per validation error code, ordering and atomicity tests, replay/nonce sequence tests, benchmark smoke tests; how to reproduce (`python -m unittest discover`) | `tests/` |
+| **7. Tests and correctness evidence** | 1–2 | Test strategy, 209 tests, RFC 6979 and RFC 8032 vectors, library cross-checks both directions, one deliberately bad block per validation error code, ordering and atomicity tests, replay/nonce sequence tests, dedicated tests for small-nonce recovery, EdDSA pitfalls, cross-scheme replay and double spend, benchmark smoke tests; how to reproduce (`python -m unittest discover`) | `tests/` |
 | **8. Conclusion and future work** | 1 | What was achieved, answers to objectives, main lessons (implementation vs maths, verification bottleneck, nonce handling), limitations, future work (networking/mempool, dynamic difficulty, constant-time crypto, lattice attack option) | — |
 | **References** | 1 | RFC 6979, RFC 8032, secp256k1 standard, Ed25519 paper, `cryptography` docs, course project PDF, Python docs | — |
 | **Appendix (optional)** | 1–2 | Exact reproduction commands, environment, link to raw result files / GitHub, team contribution statement | `README.md`, `REPORT_GUIDE.md` |
@@ -484,15 +594,20 @@ for **25–28 pages** of body text (references and appendices included in the
       EdDSA, transactions, blocks, PoW, state, validation, attacks.
 - [x] GitHub repository with commits and PRs.
 - [x] Unit tests including RFC 6979 vectors (ECDSA) and RFC 8032 section 7.1
-      vectors (EdDSA): 190 tests pass.
+      vectors (EdDSA): 209 tests pass (with PR #9).
 - [x] Library comparison (`cryptography 50.0.2`) both directions for ECDSA and
       EdDSA.
-- [x] Security demos: ECDSA reused/related nonce, malleability/low-s, EdDSA
-      nonce reuse, transaction replay / account nonce.
+- [x] Security demos: ECDSA reused/related nonce, small-nonce single-signature
+      recovery, malleability/low-s, EdDSA nonce reuse, EdDSA `S + L`
+      malleability and small-order key forgery, transaction replay / account
+      nonce, cross-chain and cross-scheme replay, same-nonce double spend and
+      block overspend.
 - [x] Experimental results: keygen/sign/verify timings, key/signature sizes,
       block validation time and throughput for N = 10/100/1000 × three mixes,
       raw data committed, merged tables and charts.
 - [x] **Merge PR #7 (and PR #6)** into `main`.
+- [ ] **Merge PR #8 (this guide update) and PR #9 (four additional attack
+      demos, tests and results)** into `main` after review.
 - [ ] **Write and proofread the report** using this guide (20–30 pages,
       including the eight mathematical demonstrations with author names).
 - [ ] Write the short prose discussion of EdDSA side channels and limitations
@@ -503,10 +618,10 @@ for **25–28 pages** of body text (references and appendices included in the
 ## 8. How to reproduce results
 
 Run from the repository root (`projet-mini-blockchain-`). Full tests take about
-70 s; benchmarks are slow because all crypto is pure Python.
+103 s; benchmarks are slow because all crypto is pure Python.
 
 ```powershell
-# Full test suite (190 tests)
+# Full test suite (209 tests)
 python -m unittest discover
 
 # Quick targeted tests
@@ -527,8 +642,12 @@ python merge_benchmarks.py          # -> results/benchmark_summary.* and results
 
 # Attack / replay demos
 python -m attacks.ecdsa_attacks --no-save     # nonce/malleability demo
+python -m attacks.ecdsa_small_nonce           # small-nonce recovery -> results/ecdsa_small_nonce_results.json
 python -m attacks.eddsa_nonce_reuse           # prints EdDSA nonce reuse demo
+python -m attacks.eddsa_attacks               # EdDSA S + L and small-order key -> results/eddsa_attacks_results.json
 python -m attacks.replay_demo --no-save       # three replay scenarios
+python -m attacks.cross_scheme_replay         # chain/scheme replay -> results/cross_scheme_replay_results.json
+python -m attacks.double_spend                # double spend/overspend -> results/double_spend_results.json
 # Direct execution also works, e.g. python attacks/replay_demo.py --no-save
 ```
 
