@@ -10,8 +10,8 @@ import hashlib
 import unittest
 from dataclasses import dataclass
 
-import b2_block
-from b2_block import (
+from blockchain import b2_block
+from blockchain.b2_block import (
     EMPTY_ROOT,
     GENESIS_ALLOCATION,
     GENESIS_BLOCK,
@@ -29,7 +29,7 @@ from b2_block import (
     serialize_header,
     transaction_id,
 )
-from math_utils import merkle_root
+from crypto.math_utils import merkle_root
 
 
 @dataclass

@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from math_operations import Field
+from crypto.math_operations import Field
 
 # ---------------------------------------------------------------------------
 # Strict decoding errors (one class per failure mode)                      #

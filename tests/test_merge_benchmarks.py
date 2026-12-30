@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import merge_benchmarks
+from benchmarks import merge_benchmarks
 
 
 def _summary(mean: float, stdev: float = 1.0, samples=None) -> dict:

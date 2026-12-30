@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Callable, Iterable, Sequence
 
-from b2_block import (
+from blockchain.b2_block import (
     MAX_DIFFICULTY,
     MIN_DIFFICULTY,
     REFERENCE_DIFFICULTY,

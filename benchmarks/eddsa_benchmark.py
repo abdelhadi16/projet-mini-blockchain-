@@ -15,7 +15,7 @@ schemes can be merged into one comparison table:
 Raw per-run samples are saved to results/m4_eddsa_results.json.
 
 Usage:
-    python eddsa_benchmark.py [--repetitions 100] [--warmup 10] [--no-save]
+    python -m benchmarks.eddsa_benchmark [--repetitions 100] [--warmup 10] [--no-save]
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ PUBLIC_KEY_SIZE = eddsa.PUBLIC_KEY_SIZE
 SIGNATURE_SIZE = eddsa.SIGNATURE_SIZE
 
 # Generated benchmark outputs live in results/, not beside the source.
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def _measure_ms(operation: Callable[[], object], repetitions: int) -> list[float]:

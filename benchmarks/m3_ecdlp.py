@@ -12,8 +12,8 @@ number of steps next to sqrt(N) and, unless --no-save is given, writes the
 raw numbers to results/m3_ecdlp_results.json.
 
 Usage:
-    python m3_ecdlp.py           # full 40-bit toy curve
-    python m3_ecdlp.py --small   # tiny 14-bit curve for a quick check
+    python -m benchmarks.m3_ecdlp           # full 40-bit toy curve
+    python -m benchmarks.m3_ecdlp --small   # tiny 14-bit curve for a quick check
 """
 
 from __future__ import annotations
@@ -26,10 +26,10 @@ import time
 from pathlib import Path
 from typing import NamedTuple
 
-from m3_curves import WeierstrassCurve, WeierstrassPoint
+from crypto.m3_curves import WeierstrassCurve, WeierstrassPoint
 
 # Generated experiment outputs live in results/, not beside the source.
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 # ---------------------------------------------------------------------------
 # Curves used by the experiment                                              #

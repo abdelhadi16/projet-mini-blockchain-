@@ -7,8 +7,8 @@ import io
 import unittest
 
 from attacks import ecdsa_small_nonce as attack
-from m3_curves import N_SECP256K1
-from m4_ecdsa import (
+from crypto.m3_curves import N_SECP256K1
+from crypto.m4_ecdsa import (
     public_key_from_private,
     sign_with_nonce,
     split_signature,

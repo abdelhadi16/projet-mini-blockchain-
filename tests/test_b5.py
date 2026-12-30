@@ -11,19 +11,19 @@ import unittest
 from dataclasses import replace
 
 from attacks import replay_demo
-from b1_transaction import (
+from blockchain.b1_transaction import (
     CHAIN_ID,
     Transaction,
     Wallet,
     check_stateless,
 )
-from b2_block import (
+from blockchain.b2_block import (
     GENESIS_ALLOCATION,
     GENESIS_DEMO_ECDSA_SECRETS,
     GENESIS_DEMO_EDDSA_SEEDS,
     TOTAL_GENESIS_SUPPLY,
 )
-from b5_state import (
+from blockchain.b5_state import (
     InsufficientFundsError,
     InvalidNonceError,
     State,

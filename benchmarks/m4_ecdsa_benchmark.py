@@ -12,7 +12,7 @@ key, 64-byte signature) and checks determinism.  Raw per-run samples are
 saved to results/m4_ecdsa_results.json.
 
 Usage:
-    python m4_ecdsa_benchmark.py [--repetitions 100] [--warmup 10] [--no-save]
+    python -m benchmarks.m4_ecdsa_benchmark [--repetitions 100] [--warmup 10] [--no-save]
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Sequence
 
-from m4_ecdsa import (
+from crypto.m4_ecdsa import (
     PRIVATE_KEY_SIZE,
     PUBLIC_KEY_SIZE,
     SIGNATURE_SIZE,
@@ -41,7 +41,7 @@ DEFAULT_REPETITIONS = 100
 DEFAULT_WARMUP = 10
 
 # Generated benchmark outputs live in results/, not beside the source.
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def _measure_ms(operation: Callable[[], object], repetitions: int) -> list[float]:

@@ -1,5 +1,5 @@
 import random
-from math_basics import (mod_add, mod_sub, mod_mul, mod_inv, mod_pow, mod_sqrt, legendre, NotInvertibleError)
+from crypto.math_basics import (mod_add, mod_sub, mod_mul, mod_inv, mod_pow, mod_sqrt, legendre, NotInvertibleError)
 
 
 

@@ -1,7 +1,7 @@
 import unittest
 from dataclasses import replace
 
-from b1_transaction import (
+from blockchain.b1_transaction import (
     CHAIN_ID,
     PAYLOAD_SIZE,
     InvalidTransactionError,
@@ -11,8 +11,8 @@ from b1_transaction import (
     verify_transaction,
 )
 from crypto.signature_schemes import ECDSA, EDDSA
-from m3_curves import L_ED25519
-from m4_ecdsa import malleate_signature
+from crypto.m3_curves import L_ED25519
+from crypto.m4_ecdsa import malleate_signature
 
 ALICE = Wallet(EDDSA, b"\x33" * 32)
 BOB = Wallet(EDDSA, b"\x44" * 32)

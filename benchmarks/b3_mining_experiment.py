@@ -11,7 +11,7 @@ measured mean number of hashes with the theoretical 2^d.  Raw results are
 written to results/b3_mining_results.json.
 
 Usage:
-    python b3_mining_experiment.py [--trials 300] [--seed 2026]
+    python -m benchmarks.b3_mining_experiment [--trials 300] [--seed 2026]
 """
 
 from __future__ import annotations
@@ -23,11 +23,11 @@ import random
 import statistics
 from pathlib import Path
 
-from b2_block import BlockHeader, header_hash
-from b3_pow import pow_target
+from blockchain.b2_block import BlockHeader, header_hash
+from blockchain.b3_pow import pow_target
 
 # Generated experiment outputs live in results/, not beside the source.
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 DIFFICULTIES = (1, 2, 3, 4, 5, 6, 7, 8)
 TRIALS_PER_DIFFICULTY = 300

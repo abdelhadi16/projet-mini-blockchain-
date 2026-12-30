@@ -8,7 +8,7 @@ import unittest
 
 from attacks import eddsa_attacks as attack
 from crypto import eddsa
-from m3_curves import ED25519, L_ED25519
+from crypto.m3_curves import ED25519, L_ED25519
 
 SEED = bytes(range(32))
 MESSAGE = b"eddsa attack unit test"

@@ -1,8 +1,8 @@
 import hashlib
 import unittest
 
-from math_operations import Field
-from math_utils import sha256, sha512
+from crypto.math_operations import Field
+from crypto.math_utils import sha256, sha512
 
 LENGTHS = (0, 1, 55, 56, 57, 63, 64, 65, 111, 112, 113, 127, 128, 129, 239, 240, 1000)
 

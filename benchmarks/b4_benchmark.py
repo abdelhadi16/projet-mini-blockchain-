@@ -15,7 +15,7 @@ then validated repeatedly from the same genesis state.  Raw per-run samples
 are saved to results/b4_validation_benchmark_results.json.
 
 Usage:
-    python b4_benchmark.py [--repetitions 3] [--warmup 1]
+    python -m benchmarks.b4_benchmark [--repetitions 3] [--warmup 1]
                            [--large-repetitions 2] [--no-save]
 """
 
@@ -32,8 +32,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from b1_transaction import CHAIN_ID, Transaction, address_from_public_key
-from b2_block import (
+from blockchain.b1_transaction import CHAIN_ID, Transaction, address_from_public_key
+from blockchain.b2_block import (
     GENESIS_BLOCK,
     GENESIS_DEMO_ECDSA_SECRETS,
     GENESIS_DEMO_EDDSA_SEEDS,
@@ -41,11 +41,11 @@ from b2_block import (
     REFERENCE_DIFFICULTY,
     build_block,
 )
-from b3_pow import mine_block, verify_pow
-from b4_validation import validate_block
-from b5_state import State, genesis_state
+from blockchain.b3_pow import mine_block, verify_pow
+from blockchain.b4_validation import validate_block
+from blockchain.b5_state import State, genesis_state
 from crypto.signature_schemes import ECDSA, EDDSA, get_scheme
-from m4_ecdsa import private_key_from_bytes, private_key_to_bytes
+from crypto.m4_ecdsa import private_key_from_bytes, private_key_to_bytes
 
 DEFAULT_SIZES = (10, 100, 1000)
 DEFAULT_MIXES = ("ecdsa", "eddsa", "mixed")
@@ -57,7 +57,7 @@ BENCHMARK_RECIPIENT = bytes.fromhex("a5" * 20)
 BENCHMARK_NOW = GENESIS_TIMESTAMP + 10_000
 
 # Generated benchmark outputs live in results/, not beside the source.
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 
 
 def _summarize(samples: Sequence[float]) -> dict[str, Any]:

@@ -12,10 +12,10 @@ import io
 import unittest
 from unittest.mock import patch
 
-import m4_ecdsa
-import m4_ecdsa_benchmark
+from crypto import m4_ecdsa
+from benchmarks import m4_ecdsa_benchmark
 from attacks import ecdsa_attacks
-from m3_curves import (
+from crypto.m3_curves import (
     F_N_SECP256K1,
     F_P_SECP256K1,
     G_SECP256K1,
@@ -24,7 +24,7 @@ from m3_curves import (
     SECP256K1,
     PointDecodingError,
 )
-from m4_ecdsa import (
+from crypto.m4_ecdsa import (
     InvalidNonceError,
     InvalidPrivateKeyError,
     InvalidSignatureError,
@@ -58,7 +58,7 @@ from m4_ecdsa import (
     verify_signature,
     verify_without_low_s,
 )
-from math_utils import sha256
+from crypto.math_utils import sha256
 
 _FN = F_N_SECP256K1
 _LOW_S_MAX = N // 2
@@ -404,7 +404,7 @@ class TestSigningAndVerification(unittest.TestCase):
         )
         self.assertIs(hash_message, hash_to_scalar)
         # Force a digest above n: the result must be reduced modulo n.
-        with patch("m4_ecdsa.sha256", return_value=b"\xff" * 32):
+        with patch("crypto.m4_ecdsa.sha256", return_value=b"\xff" * 32):
             reduced = hash_to_scalar(b"any message")
         self.assertEqual(reduced, (2**256 - 1) % N)
         self.assertLess(reduced, N)
@@ -695,7 +695,7 @@ class TestBenchmarkAndCompatibility(unittest.TestCase):
             m4_ecdsa_benchmark.run_benchmark(repetitions=1, warmup=-1)
 
     def test_ecdsa_shim_reexports_canonical_module(self):
-        import ecdsa
+        from crypto import ecdsa
 
         for name in (
             "generate_private_key",
@@ -724,7 +724,7 @@ class TestBenchmarkAndCompatibility(unittest.TestCase):
         )
 
     def test_secp256k1_shim_delegates_to_m3_curve(self):
-        import secp256k1 as legacy
+        from crypto import secp256k1 as legacy
 
         self.assertIs(legacy.CURVE, SECP256K1)
         self.assertEqual(legacy.P, P_SECP256K1)

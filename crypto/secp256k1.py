@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from m3_curves import (
+from crypto.m3_curves import (
     G_SECP256K1,
     N_SECP256K1,
     P_SECP256K1,

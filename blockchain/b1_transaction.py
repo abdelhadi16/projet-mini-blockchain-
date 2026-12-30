@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 
 from crypto.signature_schemes import UnsupportedSchemeError, get_scheme
-from math_utils import sha256
+from crypto.math_utils import sha256
 
 CHAIN_ID = 1
 ADDRESS_SIZE = 20

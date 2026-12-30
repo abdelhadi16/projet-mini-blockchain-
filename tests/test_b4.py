@@ -10,14 +10,14 @@ from __future__ import annotations
 import unittest
 from dataclasses import replace
 
-from b1_transaction import (
+from blockchain.b1_transaction import (
     CHAIN_ID,
     Transaction,
     Wallet,
     address_from_public_key,
     sign_transaction,
 )
-from b2_block import (
+from blockchain.b2_block import (
     GENESIS_BLOCK,
     GENESIS_DEMO_ECDSA_SECRETS,
     GENESIS_DEMO_EDDSA_SEEDS,
@@ -27,8 +27,8 @@ from b2_block import (
     BlockHeader,
     build_block,
 )
-from b3_pow import mine_block, verify_pow
-from b4_validation import (
+from blockchain.b3_pow import mine_block, verify_pow
+from blockchain.b4_validation import (
     ERROR_CLASSES,
     ERROR_CODES,
     DifficultyError,
@@ -50,9 +50,9 @@ from b4_validation import (
     validate_chain,
     validate_chain_result,
 )
-from b5_state import State, genesis_state
+from blockchain.b5_state import State, genesis_state
 from crypto.signature_schemes import ECDSA, EDDSA
-from math_utils import sha256
+from crypto.math_utils import sha256
 
 # Deterministic funded wallets; cache public keys/addresses so repeated
 # scalar multiplications do not slow down the tests.
@@ -662,7 +662,7 @@ class TestForkChoice(unittest.TestCase):
 
 class TestValidationBenchmarkSmoke(unittest.TestCase):
     def test_benchmark_runs_with_tiny_parameters(self):
-        import b4_benchmark
+        from benchmarks import b4_benchmark
 
         results = b4_benchmark.run_benchmark(
             sizes=(2,),
