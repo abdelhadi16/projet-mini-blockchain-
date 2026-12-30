@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Callable
 
-import m4_ecdsa as ecdsa
+from crypto import m4_ecdsa as ecdsa
 from crypto import eddsa
 
 ECDSA = 1

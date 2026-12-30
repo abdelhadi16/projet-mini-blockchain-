@@ -51,19 +51,19 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from b1_transaction import (
+from blockchain.b1_transaction import (
     Wallet,
     check_stateless,
 )
-from b2_block import (
+from blockchain.b2_block import (
     GENESIS_BLOCK,
     GENESIS_DEMO_ECDSA_SECRETS,
     REFERENCE_DIFFICULTY,
     build_block,
 )
-from b3_pow import mine_block
-from b4_validation import ValidationError, validate_block
-from b5_state import (
+from blockchain.b3_pow import mine_block
+from blockchain.b4_validation import ValidationError, validate_block
+from blockchain.b5_state import (
     InsufficientFundsError,
     InvalidNonceError,
     State,

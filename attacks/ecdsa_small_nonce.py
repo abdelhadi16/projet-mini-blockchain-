@@ -55,8 +55,8 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from m3_curves import F_N_SECP256K1, G_SECP256K1, N_SECP256K1, SECP256K1
-from m4_ecdsa import (
+from crypto.m3_curves import F_N_SECP256K1, G_SECP256K1, N_SECP256K1, SECP256K1
+from crypto.m4_ecdsa import (
     InvalidSignatureError,
     decode_public_key,
     hash_to_scalar,

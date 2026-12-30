@@ -27,8 +27,8 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import Any, Mapping
 
-from b1_transaction import ADDRESS_SIZE
-from b2_block import GENESIS_ALLOCATION, TOTAL_GENESIS_SUPPLY
+from blockchain.b1_transaction import ADDRESS_SIZE
+from blockchain.b2_block import GENESIS_ALLOCATION, TOTAL_GENESIS_SUPPLY
 
 
 class StateError(ValueError):

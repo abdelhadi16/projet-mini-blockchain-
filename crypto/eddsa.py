@@ -3,8 +3,8 @@ from __future__ import annotations
 import os
 from typing import NamedTuple
 
-from m3_curves import B_ED25519, ED25519, F_L_ED25519, L_ED25519, PointDecodingError
-from math_utils import sha512
+from crypto.m3_curves import B_ED25519, ED25519, F_L_ED25519, L_ED25519, PointDecodingError
+from crypto.math_utils import sha512
 
 SEED_SIZE = 32
 PUBLIC_KEY_SIZE = 32

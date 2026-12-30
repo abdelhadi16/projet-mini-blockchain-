@@ -10,8 +10,8 @@ import hashlib
 import random
 import unittest
 
-import m3_ecdlp
-from m3_curves import (
+from benchmarks import m3_ecdlp
+from crypto.m3_curves import (
     B_ED25519,
     COFACTOR_ED25519,
     COFACTOR_SECP256K1,

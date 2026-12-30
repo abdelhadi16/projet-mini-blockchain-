@@ -32,9 +32,9 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from b1_transaction import InvalidTransactionError, Wallet, check_stateless
-from b2_block import GENESIS_ALLOCATION, GENESIS_DEMO_EDDSA_SEEDS
-from b5_state import StateError, genesis_state
+from blockchain.b1_transaction import InvalidTransactionError, Wallet, check_stateless
+from blockchain.b2_block import GENESIS_ALLOCATION, GENESIS_DEMO_EDDSA_SEEDS
+from blockchain.b5_state import StateError, genesis_state
 from crypto.signature_schemes import EDDSA
 
 RESULTS_DIR = _REPO_ROOT / "results"

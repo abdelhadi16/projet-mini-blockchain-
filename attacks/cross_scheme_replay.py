@@ -45,7 +45,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
-from b1_transaction import (
+from blockchain.b1_transaction import (
     CHAIN_ID,
     InvalidTransactionError,
     Transaction,
@@ -54,10 +54,10 @@ from b1_transaction import (
     check_stateless_fields,
     verify_transaction,
 )
-from b2_block import GENESIS_DEMO_ECDSA_SECRETS, GENESIS_DEMO_EDDSA_SEEDS
+from blockchain.b2_block import GENESIS_DEMO_ECDSA_SECRETS, GENESIS_DEMO_EDDSA_SEEDS
 from crypto import eddsa
 from crypto.signature_schemes import ECDSA, EDDSA, get_scheme
-from m4_ecdsa import (
+from crypto.m4_ecdsa import (
     public_key_from_private,
     sign as ecdsa_sign,
     verify as ecdsa_verify,

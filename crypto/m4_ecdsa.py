@@ -29,8 +29,8 @@ from __future__ import annotations
 import secrets
 from collections.abc import Iterator
 
-from math_utils import hmac_sha256, sha256
-from m3_curves import (
+from crypto.math_utils import hmac_sha256, sha256
+from crypto.m3_curves import (
     F_N_SECP256K1,
     G_SECP256K1,
     N_SECP256K1,

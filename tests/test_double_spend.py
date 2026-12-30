@@ -7,7 +7,7 @@ import io
 import unittest
 
 from attacks import double_spend as attack
-from b2_block import TOTAL_GENESIS_SUPPLY
+from blockchain.b2_block import TOTAL_GENESIS_SUPPLY
 
 
 class TestDoubleSpend(unittest.TestCase):

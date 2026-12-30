@@ -20,7 +20,7 @@ time(n) = intercept + slope*n, and writes:
   * results/charts/block_throughput.svg
 
 Usage:
-    python merge_benchmarks.py [--warmup 10] [--repetitions 100] [--no-save]
+    python -m benchmarks.merge_benchmarks [--warmup 10] [--repetitions 100] [--no-save]
 """
 
 from __future__ import annotations
@@ -37,13 +37,13 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-import m4_ecdsa
+from crypto import m4_ecdsa
 from crypto import eddsa
 
 BENCHMARK_MESSAGE = b"m4 ecdsa benchmark message"
 DEFAULT_WARMUP = 10
 DEFAULT_REPETITIONS = 100
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
 CHARTS_DIR = RESULTS_DIR / "charts"
 
 OPERATIONS = ("keygen", "sign", "verify")

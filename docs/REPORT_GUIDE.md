@@ -46,11 +46,11 @@ implementation errors.
 
 | Step | Professor's requirement | Where it is covered in our work |
 |---|---|---|
-| **a. Étude théorique** | Synthesis of the algebraic structures and correctness proofs of both verification schemes. | `math_basics.py`, `math_operations.py`, `math_utils.py`, `m3_curves.py`, `m3_ecdlp.py`, `m4_ecdsa.py`, `crypto/eddsa.py`; proofs to write in report (see §5) |
-| **b. Cryptographic layer** | Modular arithmetic, curve operations, keygen, sign, verify for ECDSA and EdDSA, first from scratch, then compared with a reference library. | Own code in `m3_curves.py`, `m4_ecdsa.py`, `crypto/eddsa.py`; library cross-checks in `tests/test_m4_ecdsa.py` and `tests/test_eddsa.py`; comparison in `merge_benchmarks.py` / `results/benchmark_summary.*` |
-| **c. Blockchain layer** | Transaction format (sender = public key, recipient, amount, nonce/timestamp, signature); blocks, hashing, chaining, Merkle root; simple PoW and full chain validation; both signature schemes in the same network with a scheme-type field. | `b1_transaction.py`, `b2_block.py`, `b3_pow.py`, `b4_validation.py`, `b5_state.py`, `crypto/signature_schemes.py`; mixed-network tests in `tests/test_b4.py` |
+| **a. Étude théorique** | Synthesis of the algebraic structures and correctness proofs of both verification schemes. | `crypto/math_basics.py`, `crypto/math_operations.py`, `crypto/math_utils.py`, `crypto/m3_curves.py`, `benchmarks/m3_ecdlp.py`, `crypto/m4_ecdsa.py`, `crypto/eddsa.py`; proofs to write in report (see §5) |
+| **b. Cryptographic layer** | Modular arithmetic, curve operations, keygen, sign, verify for ECDSA and EdDSA, first from scratch, then compared with a reference library. | Own code in `crypto/m3_curves.py`, `crypto/m4_ecdsa.py`, `crypto/eddsa.py`; library cross-checks in `tests/test_m4_ecdsa.py` and `tests/test_eddsa.py`; comparison in `benchmarks/merge_benchmarks.py` / `results/benchmark_summary.*` |
+| **c. Blockchain layer** | Transaction format (sender = public key, recipient, amount, nonce/timestamp, signature); blocks, hashing, chaining, Merkle root; simple PoW and full chain validation; both signature schemes in the same network with a scheme-type field. | `blockchain/b1_transaction.py`, `blockchain/b2_block.py`, `blockchain/b3_pow.py`, `blockchain/b4_validation.py`, `blockchain/b5_state.py`, `crypto/signature_schemes.py`; mixed-network tests in `tests/test_b4.py` |
 | **d. Security analysis** | Demo of ECDSA nonce reuse/bias key recovery; discussion of `(r, s)` malleability and low-s countermeasure; transaction replay attack and account-nonce protection; discussion of EdDSA's resistance to nonce faults and side channels. | Demos in `attacks/ecdsa_attacks.py`, `attacks/ecdsa_small_nonce.py`, `attacks/eddsa_nonce_reuse.py`, `attacks/eddsa_attacks.py`, `attacks/replay_demo.py`, `attacks/cross_scheme_replay.py`, `attacks/double_spend.py`; results in `results/m4_ecdsa_attacks_results.json`, `results/ecdsa_small_nonce_results.json`, `results/eddsa_attacks_results.json`, `results/b5_replay_results.json`, `results/cross_scheme_replay_results.json`, `results/double_spend_results.json`; validation tamper/replay tests in `tests/test_b4.py`, dedicated attack tests in `tests/test_ecdsa_small_nonce.py`, `tests/test_eddsa_attacks.py`, `tests/test_cross_scheme_replay.py`, `tests/test_double_spend.py`; side-channel discussion still to be written in prose |
-| **e. Experimental evaluation** | Compare keygen/sign/verify times, key and signature sizes, and block-validation throughput. | `m4_ecdsa_benchmark.py`, `eddsa_benchmark.py`, `b4_benchmark.py`, `merge_benchmarks.py`; raw JSON in `results/`, charts in `results/charts/`, merged summary in `results/benchmark_summary.md` |
+| **e. Experimental evaluation** | Compare keygen/sign/verify times, key and signature sizes, and block-validation throughput. | `benchmarks/m4_ecdsa_benchmark.py`, `benchmarks/eddsa_benchmark.py`, `benchmarks/b4_benchmark.py`, `benchmarks/merge_benchmarks.py`; raw JSON in `results/`, charts in `results/charts/`, merged summary in `results/benchmark_summary.md` |
 
 ### 1.5 Deliverables (PDF section 5)
 
@@ -74,10 +74,10 @@ introduction and conclusion, and the whole team proofreads.
 
 | Member | Layer M (mathematics) | Layer B (blockchain system) | Main files | Results / demos |
 |---|---|---|---|---|
-| **Member 1 — Kenza** | M1/M2/M5: modular arithmetic, finite fields, hashing, Merkle trees | B2/B3: blocks, header, Merkle root, genesis, proof of work, fork choice | `math_basics.py`, `math_operations.py`, `math_utils.py`, `b2_block.py`, `b3_pow.py`, `b3_mining_experiment.py`, `tests/test_math_layer.py`, `tests/test_b2_block.py`, `tests/test_b3_pow.py` | `results/b3_mining_results.json` |
-| **Member 2 — Elhadi** | M3: elliptic curve groups (secp256k1 + Ed25519), encodings, ECDLP | B5: account state, account nonces, replay protection | `m3_curves.py`, `m3_ecdlp.py`, `b5_state.py`, `attacks/replay_demo.py`, `tests/test_m3.py`, `tests/test_b5.py` | `results/m3_ecdlp_results.json`, `results/b5_replay_results.json` |
-| **Member 3 — Neila** | M4-ECDSA: ECDSA over secp256k1, RFC 6979, low-s, nonce/malleability attacks | B1: signed transactions carrying either scheme, wallet, stateless checks | `m4_ecdsa.py`, `ecdsa.py`, `secp256k1.py`, `attacks/ecdsa_attacks.py`, `m4_ecdsa_benchmark.py`, `b1_transaction.py`, `tests/test_m4_ecdsa.py`, `tests/test_b1_transaction.py` | `results/m4_ecdsa_results.json`, `results/m4_ecdsa_attacks_results.json` |
-| **Member 4 — Hichem** | M4-EdDSA: Ed25519/EdDSA, RFC 8032, nonce-fault demo | B4: chain validation, typed errors, fork choice, experimental evaluation | `crypto/eddsa.py`, `attacks/eddsa_nonce_reuse.py`, `eddsa_benchmark.py`, `b4_validation.py`, `b4_benchmark.py`, `merge_benchmarks.py`, `tests/test_eddsa.py`, `tests/test_b4.py`, `tests/test_merge_benchmarks.py` | `results/m4_eddsa_results.json`, `results/b4_validation_benchmark_results.json`, `results/benchmark_summary.*`, `results/charts/` |
+| **Member 1 — Kenza** | M1/M2/M5: modular arithmetic, finite fields, hashing, Merkle trees | B2/B3: blocks, header, Merkle root, genesis, proof of work, fork choice | `crypto/math_basics.py`, `crypto/math_operations.py`, `crypto/math_utils.py`, `blockchain/b2_block.py`, `blockchain/b3_pow.py`, `benchmarks/b3_mining_experiment.py`, `tests/test_math_layer.py`, `tests/test_b2_block.py`, `tests/test_b3_pow.py` | `results/b3_mining_results.json` |
+| **Member 2 — Elhadi** | M3: elliptic curve groups (secp256k1 + Ed25519), encodings, ECDLP | B5: account state, account nonces, replay protection | `crypto/m3_curves.py`, `benchmarks/m3_ecdlp.py`, `blockchain/b5_state.py`, `attacks/replay_demo.py`, `tests/test_m3.py`, `tests/test_b5.py` | `results/m3_ecdlp_results.json`, `results/b5_replay_results.json` |
+| **Member 3 — Neila** | M4-ECDSA: ECDSA over secp256k1, RFC 6979, low-s, nonce/malleability attacks | B1: signed transactions carrying either scheme, wallet, stateless checks | `crypto/m4_ecdsa.py`, `crypto/ecdsa.py`, `crypto/secp256k1.py`, `attacks/ecdsa_attacks.py`, `benchmarks/m4_ecdsa_benchmark.py`, `blockchain/b1_transaction.py`, `tests/test_m4_ecdsa.py`, `tests/test_b1_transaction.py` | `results/m4_ecdsa_results.json`, `results/m4_ecdsa_attacks_results.json` |
+| **Member 4 — Hichem** | M4-EdDSA: Ed25519/EdDSA, RFC 8032, nonce-fault demo | B4: chain validation, typed errors, fork choice, experimental evaluation | `crypto/eddsa.py`, `attacks/eddsa_nonce_reuse.py`, `benchmarks/eddsa_benchmark.py`, `blockchain/b4_validation.py`, `benchmarks/b4_benchmark.py`, `benchmarks/merge_benchmarks.py`, `tests/test_eddsa.py`, `tests/test_b4.py`, `tests/test_merge_benchmarks.py` | `results/m4_eddsa_results.json`, `results/b4_validation_benchmark_results.json`, `results/benchmark_summary.*`, `results/charts/` |
 
 > **Check the author names before submitting:** `tasksplitver2didit.docx` is
 > inconsistent — the overview table says Member 3 = Neila / Member 4 = Hichem,
@@ -111,28 +111,29 @@ claim, assumptions, proof, and a small numerical check from the code.
 ```text
 projet-mini-blockchain-/
 ├── README.md                  Project overview, API, commands, validation table
-├── REPORT_GUIDE.md            This document
-├── math_basics.py             Layer M: modular arithmetic helpers
-├── math_operations.py         Layer M: primality test + Field class
-├── math_utils.py              Layer M: SHA-256/512, HMAC, Merkle root/proofs
-├── m3_curves.py               Layer M: secp256k1 + Ed25519 groups, encodings
-├── m3_ecdlp.py                Layer M: BSGS / Pollard rho experiment
-├── m4_ecdsa.py                Layer M: ECDSA secp256k1, RFC 6979, low-s
-├── ecdsa.py                   Backward-compatibility shim over m4_ecdsa.py
-├── secp256k1.py               Backward-compatibility tuple API over m3_curves.py
-├── m4_ecdsa_benchmark.py      ECDSA timings and sizes benchmark
-├── eddsa_benchmark.py         EdDSA timings and sizes benchmark (same rules)
-├── b1_transaction.py          Layer B: Transaction, Wallet, stateless checks
-├── b2_block.py                Layer B: 92-byte header, Block, genesis, allocation
-├── b3_pow.py                  Layer B: difficulty, mining, work, fork choice
-├── b3_mining_experiment.py    Layer B: mining-as-geometric-process experiment
-├── b4_validation.py           Layer B: 9-check block/chain validation
-├── b4_benchmark.py            Layer B: validation time/throughput benchmark
-├── b5_state.py                Layer B: balances, account nonces, replay protection
-├── merge_benchmarks.py        Merged tables, charts, library comparison, cost model
 ├── crypto/
+│   ├── math_basics.py         Layer M: modular arithmetic helpers
+│   ├── math_operations.py     Layer M: primality test + Field class
+│   ├── math_utils.py          Layer M: SHA-256/512, HMAC, Merkle root/proofs
+│   ├── m3_curves.py           Layer M: secp256k1 + Ed25519 groups, encodings
+│   ├── m4_ecdsa.py            Layer M: ECDSA secp256k1, RFC 6979, low-s
 │   ├── eddsa.py               Layer M: Ed25519 / RFC 8032 from scratch
-│   └── signature_schemes.py   Scheme registry: ECDSA = 1, EdDSA = 2
+│   ├── signature_schemes.py   Scheme registry: ECDSA = 1, EdDSA = 2
+│   ├── ecdsa.py               Backward-compatibility shim over m4_ecdsa.py
+│   └── secp256k1.py           Backward-compatibility tuple API over m3_curves.py
+├── blockchain/
+│   ├── b1_transaction.py      Layer B: Transaction, Wallet, stateless checks
+│   ├── b2_block.py            Layer B: 92-byte header, Block, genesis, allocation
+│   ├── b3_pow.py              Layer B: difficulty, mining, work, fork choice
+│   ├── b4_validation.py       Layer B: 9-check block/chain validation
+│   └── b5_state.py            Layer B: balances, account nonces, replay protection
+├── benchmarks/
+│   ├── m3_ecdlp.py            Layer M: BSGS / Pollard rho experiment
+│   ├── b3_mining_experiment.py Layer B: mining-as-geometric-process experiment
+│   ├── m4_ecdsa_benchmark.py  ECDSA timings and sizes benchmark
+│   ├── eddsa_benchmark.py     EdDSA timings and sizes benchmark (same rules)
+│   ├── b4_benchmark.py        Layer B: validation time/throughput benchmark
+│   └── merge_benchmarks.py    Merged tables, charts, library comparison, cost model
 ├── attacks/
 │   ├── __init__.py
 │   ├── ecdsa_attacks.py       Reused/related nonce key recovery + malleability
@@ -142,6 +143,8 @@ projet-mini-blockchain-/
 │   ├── replay_demo.py         Replay demo: toy ledger vs real ledger vs edited nonce
 │   ├── cross_scheme_replay.py Cross-chain replay and cross-scheme relabelling
 │   └── double_spend.py        Same-nonce double spend and sequential overspend
+├── docs/
+│   └── REPORT_GUIDE.md        This document
 ├── tests/                     Unit tests (unittest, 209 tests total)
 │   ├── __init__.py
 │   ├── rfc8032_vectors.json   RFC 8032 section 7.1 test vectors (5 vectors)
@@ -186,25 +189,25 @@ projet-mini-blockchain-/
 
 **Layer M (mathematics)**
 
-- **`math_basics.py`** — `mod_add`, `mod_sub`, `mod_mul`, iterative
+- **`crypto/math_basics.py`** — `mod_add`, `mod_sub`, `mod_mul`, iterative
   `extended_gcd`, `mod_inv`, `mod_pow`, `legendre`, `mod_sqrt` (three branches:
   `p = 3 mod 4`, `p = 5 mod 8`, Tonelli–Shanks otherwise), and
   `NotInvertibleError`.
-- **`math_operations.py`** — Miller–Rabin `is_prime` and the `Field` class
+- **`crypto/math_operations.py`** — Miller–Rabin `is_prime` and the `Field` class
   (`add`, `sub`, `mul`, `neg`, `inv`, `pow`, `sqrt`, `is_zero`, `legendre`,
   `is_square`) with prime-modulus checking.
-- **`math_utils.py`** — `sha256`, `sha512`, `hmac_sha256`; Merkle tree functions
+- **`crypto/math_utils.py`** — `sha256`, `sha512`, `hmac_sha256`; Merkle tree functions
   `merkle_root`, `merkle_proof`, `verify_merkle_proof` (domain-separated leaves
   `0x00` and interior nodes `0x01`, unpaired node promoted unchanged, empty root
   = hash of empty bytes).
-- **`m3_curves.py`** — `WeierstrassPoint`, `EdwardsPoint`, `WeierstrassCurve`,
+- **`crypto/m3_curves.py`** — `WeierstrassPoint`, `EdwardsPoint`, `WeierstrassCurve`,
   `EdwardsCurve`; secp256k1 and Ed25519 domain parameters; compressed 33-byte
   SEC1 encoding for secp256k1 and 32-byte little-endian encoding for Ed25519;
   strict decoding with typed errors (length, prefix, sign bit, coordinate range,
   not on curve, non-square, identity, small order); cofactor multiplication by 8.
-- **`m3_ecdlp.py`** — BSGS and Pollard rho on a 40-bit toy curve; reports step
+- **`benchmarks/m3_ecdlp.py`** — BSGS and Pollard rho on a 40-bit toy curve; reports step
   counts compared with `sqrt(order)` and timings.
-- **`m4_ecdsa.py`** — ECDSA over secp256k1: key generation (`secrets`), RFC 6979
+- **`crypto/m4_ecdsa.py`** — ECDSA over secp256k1: key generation (`secrets`), RFC 6979
   deterministic nonces with HMAC-SHA256, low-s normalization, `r || s` 64-byte
   signatures, verification rejecting high-s, bad lengths/prefixes, off-curve
   keys, out-of-range values and the point at infinity; helpers `split_signature`,
@@ -216,11 +219,11 @@ projet-mini-blockchain-/
 - **`crypto/signature_schemes.py`** — `SignatureScheme` dataclass and registry
   `get_scheme(1)` = ECDSA (33-byte public key, 64-byte signature), `get_scheme(2)`
   = EdDSA (32-byte public key, 64-byte signature); `UnsupportedSchemeError`.
-- **`ecdsa.py` / `secp256k1.py`** — thin compatibility shims kept for old imports.
-- **Benchmarks:** `m4_ecdsa_benchmark.py` and `eddsa_benchmark.py` use the same
+- **`crypto/ecdsa.py` / `crypto/secp256k1.py`** — thin compatibility shims kept for old imports.
+- **Benchmarks:** `benchmarks/m4_ecdsa_benchmark.py` and `benchmarks/eddsa_benchmark.py` use the same
   methodology (fixed 26-byte message `6d342065636473612062656e63686d61726b206d657373616765`,
   10 warm-up runs, 100 timed repetitions, raw per-run samples, mean/median/stdev/min/max,
-  sizes and determinism checks). `merge_benchmarks.py` merges them with the B4
+  sizes and determinism checks). `benchmarks/merge_benchmarks.py` merges them with the B4
   validation benchmark, measures the reference `cryptography 50.0.2` library
   under the same rules, computes own-vs-library ratios and linear cost-model
   fits, and writes `benchmark_summary.json`, `benchmark_summary.md` and four SVG
@@ -228,7 +231,7 @@ projet-mini-blockchain-/
 
 **Layer B (blockchain)**
 
-- **`b1_transaction.py`** — `Transaction(chain_id, scheme, nonce, public_key,
+- **`blockchain/b1_transaction.py`** — `Transaction(chain_id, scheme, nonce, public_key,
   recipient, amount, signature)`. Address = first 20 bytes of
   `SHA256(public_key)`. Payload = 61 bytes:
   `chain_id(4) || scheme(1) || nonce(8) || sender(20) || recipient(20) || amount(8)`
@@ -237,22 +240,22 @@ projet-mini-blockchain-/
   cheap rules (chain id, scheme, key/signature sizes, positive amount);
   `check_stateless` adds signature verification; `verify_transaction` is the
   signature step.
-- **`b2_block.py`** — 92-byte big-endian header:
+- **`blockchain/b2_block.py`** — 92-byte big-endian header:
   `index(8) || prev_hash(32) || merkle_root(32) || timestamp(8) || difficulty(4) || pow_nonce(8)`;
   `serialize_header`, `header_hash = SHA256(header)`, `header_from_bytes`,
   `compute_merkle_root` over transaction IDs, `Block`, `build_block`, protocol
   `GENESIS_BLOCK` (index 0, zero previous hash, fixed timestamp, empty Merkle
   root) and `GENESIS_ALLOCATION` (starting balances, total supply 4,000,000 in
   the demo allocation).
-- **`b3_pow.py`** — difficulty range 1..255, `expected_difficulty(height)`
+- **`blockchain/b3_pow.py`** — difficulty range 1..255, `expected_difficulty(height)`
   (constant in the reference version), target `2^(256 - difficulty)`,
   `verify_pow`, deterministic `mine` / `mine_block` (increments `pow_nonce`; on
   64-bit exhaustion advances timestamp), `block_work = 2^difficulty`,
   `cumulative_work`, `choose_best_chain` by most work.
-- **`b3_mining_experiment.py`** — mines 1000 trials at each difficulty 1..8,
+- **`benchmarks/b3_mining_experiment.py`** — mines 1000 trials at each difficulty 1..8,
   compares empirical mean/std of hash attempts with the geometric distribution
   (`E[X] = 2^d`); writes `results/b3_mining_results.json`.
-- **`b4_validation.py`** — `validate_block(block, prev_block, state, ...)` runs
+- **`blockchain/b4_validation.py`** — `validate_block(block, prev_block, state, ...)` runs
   nine ordered cheap-to-expensive checks on a working copy of the state:
   1. `HEIGHT`, 2. `LINK`, 3. `DIFFICULTY`, 4. `POW`, 5. `MERKLE`, 6. `TIME`
   (strictly after parent, not more than `MAX_FUTURE_DRIFT` seconds ahead of now),
@@ -264,12 +267,12 @@ projet-mini-blockchain-/
   `GENESIS`. A failed validation never mutates the caller's state.
   `validate_chain` replays from `GENESIS_BLOCK` on a working copy;
   `validate_chain_result`, `is_valid_chain`, `select_best_chain`.
-- **`b4_benchmark.py`** — validates valid blocks of N = 10, 100, 1000
+- **`benchmarks/b4_benchmark.py`** — validates valid blocks of N = 10, 100, 1000
   transactions in three mixes (all-ECDSA, all-EdDSA, 50/50), warm-up and
   repeated validations, records raw samples, mean/spread and throughput tx/s;
   writes `results/b4_validation_benchmark_results.json` (difficulty 8, 61-byte
   payload, signed once per mix, validation only is timed).
-- **`b5_state.py`** — `State` with `balances` and `account_nonce` as
+- **`blockchain/b5_state.py`** — `State` with `balances` and `account_nonce` as
   `defaultdict(int)` keyed by 20-byte addresses (missing keys read 0); next
   nonce = last accepted nonce + 1 (first nonce is 1); `check(tx)` tests funds
   first (`FUNDS`) then nonce (`NONCE`); `apply(tx)` calls `check`, debits,
@@ -317,10 +320,10 @@ projet-mini-blockchain-/
 
 | Requirement | Implementation | Tests / results to cite |
 |---|---|---|
-| Modular arithmetic, field, hashes, Merkle | `math_basics.py`, `math_operations.py`, `math_utils.py` | `tests/test_math_layer.py`; Merkle tests in `tests/test_b2_block.py`, `tests/test_m3.py` |
-| Curve groups secp256k1 & Ed25519, complete Edwards addition, strict decoding, cofactor | `m3_curves.py` | `tests/test_m3.py` (parameters, group law, encodings, small order, cofactor) |
-| ECDLP experiment | `m3_ecdlp.py` | `results/m3_ecdlp_results.json`; `tests/test_m3.py::TestECDLP` |
-| ECDSA secp256k1 with RFC 6979 + low-s + cross-check | `m4_ecdsa.py` | `tests/test_m4_ecdsa.py` (RFC 6979 vectors, `cryptography` cross-check both directions, high-s rejected); `results/m4_ecdsa_results.json` |
+| Modular arithmetic, field, hashes, Merkle | `crypto/math_basics.py`, `crypto/math_operations.py`, `crypto/math_utils.py` | `tests/test_math_layer.py`; Merkle tests in `tests/test_b2_block.py`, `tests/test_m3.py` |
+| Curve groups secp256k1 & Ed25519, complete Edwards addition, strict decoding, cofactor | `crypto/m3_curves.py` | `tests/test_m3.py` (parameters, group law, encodings, small order, cofactor) |
+| ECDLP experiment | `benchmarks/m3_ecdlp.py` | `results/m3_ecdlp_results.json`; `tests/test_m3.py::TestECDLP` |
+| ECDSA secp256k1 with RFC 6979 + low-s + cross-check | `crypto/m4_ecdsa.py` | `tests/test_m4_ecdsa.py` (RFC 6979 vectors, `cryptography` cross-check both directions, high-s rejected); `results/m4_ecdsa_results.json` |
 | EdDSA Ed25519 with RFC 8032 + cross-check | `crypto/eddsa.py` | `tests/test_eddsa.py` (5 RFC 8032 vectors, `cryptography` cross-check both directions, byte-identical signatures, `S+ell` rejected); `results/m4_eddsa_results.json` |
 | ECDSA nonce attacks + malleability demo | `attacks/ecdsa_attacks.py` | `tests/test_m4_ecdsa.py::TestAttacks`; `results/m4_ecdsa_attacks_results.json` |
 | ECDSA small/biased nonce key recovery from one signature | `attacks/ecdsa_small_nonce.py` | `tests/test_ecdsa_small_nonce.py`; `results/ecdsa_small_nonce_results.json` |
@@ -328,14 +331,14 @@ projet-mini-blockchain-/
 | EdDSA `S + L` malleability and small-order key forgery | `attacks/eddsa_attacks.py` | `tests/test_eddsa_attacks.py`; `results/eddsa_attacks_results.json` |
 | Cross-chain replay and cross-scheme relabelling | `attacks/cross_scheme_replay.py` | `tests/test_cross_scheme_replay.py`; `results/cross_scheme_replay_results.json` |
 | Double spend (same nonce) and block overspend | `attacks/double_spend.py` | `tests/test_double_spend.py`; `results/double_spend_results.json` |
-| Transactions with scheme tag, wallet, stateless rules | `b1_transaction.py`, `crypto/signature_schemes.py` | `tests/test_b1_transaction.py`, `tests/test_signature_schemes.py`, `tests/test_integration.py` |
-| Blocks, 92-byte header, Merkle root, genesis, allocation | `b2_block.py` | `tests/test_b2_block.py` |
-| PoW, difficulty rule, cumulative work, fork choice, mining experiment | `b3_pow.py`, `b3_mining_experiment.py` | `tests/test_b3_pow.py`; `results/b3_mining_results.json` |
-| Account state, nonce convention, replay protection | `b5_state.py` | `tests/test_b5.py`; `results/b5_replay_results.json` |
-| 9-check ordered validation, typed error per check, atomic state, chain replay, mixed schemes | `b4_validation.py` | `tests/test_b4.py` (each error code has its own bad block, ordering, atomicity, nonce sequences, mixed network, fork choice); `tests/test_b5.py` replay |
+| Transactions with scheme tag, wallet, stateless rules | `blockchain/b1_transaction.py`, `crypto/signature_schemes.py` | `tests/test_b1_transaction.py`, `tests/test_signature_schemes.py`, `tests/test_integration.py` |
+| Blocks, 92-byte header, Merkle root, genesis, allocation | `blockchain/b2_block.py` | `tests/test_b2_block.py` |
+| PoW, difficulty rule, cumulative work, fork choice, mining experiment | `blockchain/b3_pow.py`, `benchmarks/b3_mining_experiment.py` | `tests/test_b3_pow.py`; `results/b3_mining_results.json` |
+| Account state, nonce convention, replay protection | `blockchain/b5_state.py` | `tests/test_b5.py`; `results/b5_replay_results.json` |
+| 9-check ordered validation, typed error per check, atomic state, chain replay, mixed schemes | `blockchain/b4_validation.py` | `tests/test_b4.py` (each error code has its own bad block, ordering, atomicity, nonce sequences, mixed network, fork choice); `tests/test_b5.py` replay |
 | Replay demo | `attacks/replay_demo.py` | `results/b5_replay_results.json`; `tests/test_b5.py::TestReplay` |
-| Validation throughput benchmark | `b4_benchmark.py` | `results/b4_validation_benchmark_results.json`; `tests/test_b4.py::TestValidationBenchmarkSmoke` |
-| Merged own-vs-library tables, cost model, charts | `merge_benchmarks.py` | `results/benchmark_summary.json`, `.md`, `results/charts/*.svg`; `tests/test_merge_benchmarks.py` |
+| Validation throughput benchmark | `benchmarks/b4_benchmark.py` | `results/b4_validation_benchmark_results.json`; `tests/test_b4.py::TestValidationBenchmarkSmoke` |
+| Merged own-vs-library tables, cost model, charts | `benchmarks/merge_benchmarks.py` | `results/benchmark_summary.json`, `.md`, `results/charts/*.svg`; `tests/test_merge_benchmarks.py` |
 | Full test suite | `python -m unittest discover` | **209 tests OK** (last run: ~103 s; includes the 19 new attack tests from PR #9) |
 
 **External dependency:** only `cryptography 50.0.2`, used for cross-checks and
@@ -560,7 +563,7 @@ for **25–28 pages** of body text (references and appendices included in the
 |---|---:|---|---|
 | Cover page, abstract, table of contents | 1–2 | Title, module, supervisor, members, GitHub URL, short abstract of goals/results | — |
 | **1. Introduction** | 1.5–2 | Context (blockchain = hashes + signatures), ECDSA vs EdDSA motivation, project objectives, contributions, repository and team organisation | PDF §1–2; `README.md` |
-| **2. Mathematical foundations** | 5–6 | Finite fields, modular inverse, sqrt; SHA-256/512, HMAC, Merkle trees; curves secp256k1 & Ed25519, group law, complete Edwards formulas, cofactor/small-order; ECDLP (BSGS, Pollard rho, 128-bit security); ECDSA (RFC 6979, low-s, correctness); EdDSA (clamping, deterministic nonce, verification, `S < L`) | PDF §3; `math_basics.py`, `math_operations.py`, `math_utils.py`, `m3_curves.py`, `m3_ecdlp.py`, `m4_ecdsa.py`, `crypto/eddsa.py` |
+| **2. Mathematical foundations** | 5–6 | Finite fields, modular inverse, sqrt; SHA-256/512, HMAC, Merkle trees; curves secp256k1 & Ed25519, group law, complete Edwards formulas, cofactor/small-order; ECDLP (BSGS, Pollard rho, 128-bit security); ECDSA (RFC 6979, low-s, correctness); EdDSA (clamping, deterministic nonce, verification, `S < L`) | PDF §3; `crypto/math_basics.py`, `crypto/math_operations.py`, `crypto/math_utils.py`, `crypto/m3_curves.py`, `benchmarks/m3_ecdlp.py`, `crypto/m4_ecdsa.py`, `crypto/eddsa.py` |
 | **3. Mathematical demonstrations** | 7–9 | The eight required demonstrations (see §2 table), each with claim, assumptions, proof, and numerical check. Label each with its author. If space is tight, integrate them into §2/§4 at the relevant place instead of a separate chapter. | `tasksplitver2didit.docx` §5; tests/scripts for numerical checks |
 | **4. Design and implementation** | 4–5 | Two-layer architecture and interfaces (Layer B only uses `keygen`, `sign`, `verify`, `sha256`, Merkle functions; no curve arithmetic above signatures); file map; transaction payload layout and `tx_id`; address derivation; wallet; 92-byte header; genesis/allocation; PoW target, mining, cumulative work, fork choice; state `balances`/`account_nonce` convention; validation pipeline order 1–9, error code table, atomic copy/rollback; mixed ECDSA/EdDSA network; compatibility shims | PDF §4c; `b1`–`b5`, `crypto/signature_schemes.py`, `README.md` API section |
 | **5. Security analysis** | 4–5 | ECDSA reused nonce and related nonce key recovery (derive formulas, show results table); ECDSA small/biased nonce recovery from one signature; `(r, s)` malleability and low-s countermeasure; replay attack and account nonce protection (three scenarios, supply constancy); cross-chain replay and cross-scheme relabelling; same-nonce double spend and sequential overspend in one block (atomic rejection, supply conservation); EdDSA reused-nonce scalar recovery and why RFC 8032 derived nonces normally prevent it; EdDSA `S + L` malleability and small-order public-key forgery; EdDSA nonce-fault resistance; side-channel discussion (complete formulas avoid special cases; real libraries use constant-time ladders; **our Python code is variable-time and not side-channel safe**); limitations (no network, no persistent storage, constant difficulty) | PDF §4d; `attacks/ecdsa_attacks.py`, `attacks/ecdsa_small_nonce.py`, `attacks/eddsa_nonce_reuse.py`, `attacks/eddsa_attacks.py`, `attacks/replay_demo.py`, `attacks/cross_scheme_replay.py`, `attacks/double_spend.py`; `tests/test_b4.py`, `tests/test_b5.py`, `tests/test_ecdsa_small_nonce.py`, `tests/test_eddsa_attacks.py`, `tests/test_cross_scheme_replay.py`, `tests/test_double_spend.py`; `results/m4_ecdsa_attacks_results.json`, `results/ecdsa_small_nonce_results.json`, `results/eddsa_attacks_results.json`, `results/b5_replay_results.json`, `results/cross_scheme_replay_results.json`, `results/double_spend_results.json` |
@@ -568,7 +571,7 @@ for **25–28 pages** of body text (references and appendices included in the
 | **7. Tests and correctness evidence** | 1–2 | Test strategy, 209 tests, RFC 6979 and RFC 8032 vectors, library cross-checks both directions, one deliberately bad block per validation error code, ordering and atomicity tests, replay/nonce sequence tests, dedicated tests for small-nonce recovery, EdDSA pitfalls, cross-scheme replay and double spend, benchmark smoke tests; how to reproduce (`python -m unittest discover`) | `tests/` |
 | **8. Conclusion and future work** | 1 | What was achieved, answers to objectives, main lessons (implementation vs maths, verification bottleneck, nonce handling), limitations, future work (networking/mempool, dynamic difficulty, constant-time crypto, lattice attack option) | — |
 | **References** | 1 | RFC 6979, RFC 8032, secp256k1 standard, Ed25519 paper, `cryptography` docs, course project PDF, Python docs | — |
-| **Appendix (optional)** | 1–2 | Exact reproduction commands, environment, link to raw result files / GitHub, team contribution statement | `README.md`, `REPORT_GUIDE.md` |
+| **Appendix (optional)** | 1–2 | Exact reproduction commands, environment, link to raw result files / GitHub, team contribution statement | `README.md`, `docs/REPORT_GUIDE.md` |
 
 ### Formatting and content rules
 
@@ -632,13 +635,13 @@ python -m unittest tests.test_b5 -v
 python -m unittest tests.test_merge_benchmarks -v
 
 # Experiments and benchmarks (write into results/)
-python m3_ecdlp.py --small          # quick ECDLP check; full run ~1.5 min
-python m3_ecdlp.py                  # full 40-bit toy curve -> results/m3_ecdlp_results.json
-python b3_mining_experiment.py      # -> results/b3_mining_results.json
-python m4_ecdsa_benchmark.py        # -> results/m4_ecdsa_results.json
-python eddsa_benchmark.py           # -> results/m4_eddsa_results.json
-python b4_benchmark.py              # slow (~25+ min full) -> results/b4_validation_benchmark_results.json
-python merge_benchmarks.py          # -> results/benchmark_summary.* and results/charts/*.svg
+python -m benchmarks.m3_ecdlp --small          # quick ECDLP check; full run ~1.5 min
+python -m benchmarks.m3_ecdlp                  # full 40-bit toy curve -> results/m3_ecdlp_results.json
+python -m benchmarks.b3_mining_experiment      # -> results/b3_mining_results.json
+python -m benchmarks.m4_ecdsa_benchmark        # -> results/m4_ecdsa_results.json
+python -m benchmarks.eddsa_benchmark           # -> results/m4_eddsa_results.json
+python -m benchmarks.b4_benchmark              # slow (~25+ min full) -> results/b4_validation_benchmark_results.json
+python -m benchmarks.merge_benchmarks          # -> results/benchmark_summary.* and results/charts/*.svg
 
 # Attack / replay demos
 python -m attacks.ecdsa_attacks --no-save     # nonce/malleability demo

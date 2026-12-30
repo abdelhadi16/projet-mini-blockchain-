@@ -11,9 +11,9 @@ import unittest
 from dataclasses import replace
 from unittest.mock import patch
 
-import b2_block
-import b3_pow
-from b2_block import (
+from blockchain import b2_block
+from blockchain import b3_pow
+from blockchain.b2_block import (
     GENESIS_BLOCK,
     GENESIS_HEADER,
     REFERENCE_DIFFICULTY,
@@ -22,7 +22,7 @@ from b2_block import (
     build_block,
     header_hash,
 )
-from b3_pow import (
+from blockchain.b3_pow import (
     DifficultyMismatchError,
     InvalidDifficultyError,
     PowError,

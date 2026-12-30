@@ -21,7 +21,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from crypto.eddsa import _sign_with_nonce, challenge, derive_nonce, expand_seed, sign
-from m3_curves import F_L_ED25519, L_ED25519
+from crypto.m3_curves import F_L_ED25519, L_ED25519
 
 
 def recover_scalar(public: bytes, m1: bytes, sig1: bytes, m2: bytes, sig2: bytes) -> int:

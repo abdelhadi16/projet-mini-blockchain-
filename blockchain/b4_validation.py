@@ -37,24 +37,24 @@ from __future__ import annotations
 import time
 from typing import Any, Iterable, Sequence
 
-from b1_transaction import (
+from blockchain.b1_transaction import (
     InvalidTransactionError,
     check_stateless_fields,
     verify_transaction,
 )
-from b2_block import (
+from blockchain.b2_block import (
     GENESIS_HEADER,
     Block,
     BlockHeader,
     header_hash,
 )
-from b3_pow import (
+from blockchain.b3_pow import (
     PowError,
     choose_best_chain as _choose_best_chain,
     require_expected_difficulty,
     verify_pow,
 )
-from b5_state import (
+from blockchain.b5_state import (
     InsufficientFundsError,
     InvalidNonceError,
     State,

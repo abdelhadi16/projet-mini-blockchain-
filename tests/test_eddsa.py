@@ -4,7 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
-import eddsa_benchmark
+from benchmarks import eddsa_benchmark
 from crypto.eddsa import (
     _sign_with_nonce,
     challenge,
@@ -17,7 +17,7 @@ from crypto.eddsa import (
     verify,
 )
 from attacks.eddsa_nonce_reuse import recover_scalar
-from m3_curves import B_ED25519, ED25519, F_L_ED25519, L_ED25519, P_ED25519
+from crypto.m3_curves import B_ED25519, ED25519, F_L_ED25519, L_ED25519, P_ED25519
 
 VECTORS = json.loads(Path(__file__).with_name("rfc8032_vectors.json").read_text())
 
@@ -218,7 +218,7 @@ class TestReferenceLibraryCrossCheck(unittest.TestCase):
 
 class TestEddsaBenchmark(unittest.TestCase):
     def test_benchmark_matches_ecdsa_rules_and_schema(self):
-        import m4_ecdsa_benchmark
+        from benchmarks import m4_ecdsa_benchmark
 
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):

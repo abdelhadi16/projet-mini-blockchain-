@@ -26,7 +26,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Sequence
 
-from math_utils import EMPTY_ROOT, merkle_root, sha256
+from crypto.math_utils import EMPTY_ROOT, merkle_root, sha256
 
 # ---------------------------------------------------------------------------
 # Protocol sizes and difficulty range                                        #

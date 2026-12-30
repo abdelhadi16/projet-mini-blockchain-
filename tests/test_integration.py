@@ -1,8 +1,8 @@
 import unittest
 from dataclasses import replace
 
-from b1_transaction import Wallet, check_stateless
-from b2_block import (
+from blockchain.b1_transaction import Wallet, check_stateless
+from blockchain.b2_block import (
     GENESIS_ALLOCATION,
     GENESIS_BLOCK,
     GENESIS_DEMO_ECDSA_SECRETS,
@@ -10,7 +10,7 @@ from b2_block import (
     REFERENCE_DIFFICULTY,
     build_block,
 )
-from b3_pow import mine_block, verify_pow
+from blockchain.b3_pow import mine_block, verify_pow
 from crypto.signature_schemes import ECDSA, EDDSA
 
 ALICE, BOB = (Wallet(EDDSA, seed) for seed in GENESIS_DEMO_EDDSA_SEEDS)

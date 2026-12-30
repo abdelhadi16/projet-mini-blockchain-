@@ -50,7 +50,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from crypto import eddsa
 from crypto.eddsa import challenge
-from m3_curves import (
+from crypto.m3_curves import (
     B_ED25519,
     ED25519,
     L_ED25519,
