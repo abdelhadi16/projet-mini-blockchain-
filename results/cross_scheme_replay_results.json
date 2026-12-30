@@ -1,0 +1,79 @@
+{
+  "cross_chain_replay": {
+    "signed_chain_id": 1,
+    "target_chain_id": 2,
+    "cases": {
+      "ECDSA": {
+        "scheme": "ECDSA",
+        "sender": "5b6b92b37b765963ab61d52a3171a54da33778c1",
+        "recipient": "b14705888f4a68391a09aa5968dd25d16c3bba7b",
+        "amount": 1000,
+        "nonce": 1,
+        "tx_id_hex": "db76e291c037d0617fb8447cbb2263a4d1c4778ac916211c8205691680c912e1",
+        "signed_chain_id": 1,
+        "valid_on_signed_chain": true,
+        "rejected_on_chain_2": true,
+        "chain_2_error": "chain_id 1, expected 2",
+        "naive_verifier_ignoring_chain_id_accepts": true,
+        "relabelled_chain_id_2_rejected": true,
+        "relabelled_chain_id_2_error": "invalid signature",
+        "relabelled_signature_valid": false,
+        "relabelling_changes_tx_id": true
+      },
+      "EdDSA": {
+        "scheme": "EdDSA",
+        "sender": "6c8f8607dbe87077a62a2990ce07d94aaf749df7",
+        "recipient": "b14705888f4a68391a09aa5968dd25d16c3bba7b",
+        "amount": 1000,
+        "nonce": 1,
+        "tx_id_hex": "df4c0de7afe5d59bff5d535b1da57abae295b8fbb801b51637559b1e4aa4ba04",
+        "signed_chain_id": 1,
+        "valid_on_signed_chain": true,
+        "rejected_on_chain_2": true,
+        "chain_2_error": "chain_id 1, expected 2",
+        "naive_verifier_ignoring_chain_id_accepts": true,
+        "relabelled_chain_id_2_rejected": true,
+        "relabelled_chain_id_2_error": "invalid signature",
+        "relabelled_signature_valid": false,
+        "relabelling_changes_tx_id": true
+      }
+    },
+    "all_cases_ok": true
+  },
+  "cross_scheme_relabel": {
+    "cases": [
+      {
+        "original_scheme": "ECDSA",
+        "new_scheme": "EdDSA",
+        "fields_error": "wrong public key size",
+        "signature_valid_under_new_scheme": false,
+        "accepted": false,
+        "payload_changed": true,
+        "tx_id_changed": true
+      },
+      {
+        "original_scheme": "EdDSA",
+        "new_scheme": "ECDSA",
+        "fields_error": "wrong public key size",
+        "signature_valid_under_new_scheme": false,
+        "accepted": false,
+        "payload_changed": true,
+        "tx_id_changed": true
+      }
+    ],
+    "all_cases_ok": true
+  },
+  "raw_signature_cross_verification": {
+    "message_utf8": "cross-scheme domain separation demo",
+    "ecdsa_public_key_hex": "034f355bdcb7cc0af728ef3cceb9615d90684bb5b2ca5f859ab0f0b704075871aa",
+    "ecdsa_signature_hex": "942d59d98820799a1eace67922c3f1517076687ea7d65ae5ccb800acb74dc96b50e8494ab45f64b0ff8f234875766009068d289068eea4fc00f1ec735fc6f168",
+    "eddsa_public_key_hex": "17cb79fb2b4120f2b1ec65e4198d6e08b28e813feb01e4a400839b85e18080ce",
+    "eddsa_signature_hex": "8b4f5517a400294ccfd57722910c6f07f7a8f9063860a4f5b9766cd077cceef7d423535a95323abe1afe8e68bc52310e74ed6fdfca5f0804555f5b96cc699504",
+    "ecdsa_signature_verifies_as_ecdsa": true,
+    "eddsa_signature_verifies_as_eddsa": true,
+    "ecdsa_signature_verifies_as_eddsa": false,
+    "eddsa_signature_verifies_as_ecdsa": false,
+    "demo_ok": true
+  },
+  "all_expectations_met": true
+}

@@ -1,0 +1,32 @@
+{
+  "s_plus_l_malleability": {
+    "public_key_hex": "03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8",
+    "message_utf8": "eddsa attack demo: pay Alice 10 coins",
+    "original_signature_hex": "616dee5761781969cb495d97f0f3000accd19bb47734ef4c2d052607b9074d2b2b3e209a621dca8dda6b8a57f6024595f273725dd48e5cff64498b35e756a801",
+    "malleated_signature_hex": "616dee5761781969cb495d97f0f3000accd19bb47734ef4c2d052607b9074d2b181216f77c80dce5b00882fad4fc23aaf273725dd48e5cff64498b35e756a811",
+    "r_hex": "616dee5761781969cb495d97f0f3000accd19bb47734ef4c2d052607b9074d2b",
+    "original_s_hex": "01a856e7358b4964ff5c8ed45d7273f2954502f6578a6bda8dca1d629a203e2b",
+    "malleated_s_hex": "11a856e7358b4964ff5c8ed45d7273f2aa23fcd4fa8208b0e5dc807cf7161218",
+    "original_s_below_L": true,
+    "malleated_s_at_least_L": true,
+    "strict_verify_original": true,
+    "strict_verify_malleated": false,
+    "naive_verify_without_s_range_original": true,
+    "naive_verify_without_s_range_malleated": true,
+    "demo_ok": true
+  },
+  "small_order_public_key_forgery": {
+    "public_key_hex": "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+    "forged_r_hex": "5866666666666666666666666666666666666666666666666666666666666666",
+    "forged_s": 1,
+    "forged_signature_hex": "58666666666666666666666666666666666666666666666666666666666666660100000000000000000000000000000000000000000000000000000000000000",
+    "message_utf8": "eddsa attack demo: pay Alice 10 coins",
+    "point_order": 8,
+    "strict_decode_error": "SmallOrderPointError",
+    "strict_verify_forged_signature": false,
+    "naive_cofactored_verify_forged_signature": true,
+    "naive_cofactored_verify_other_message": true,
+    "demo_ok": true
+  },
+  "all_expectations_met": true
+}
